@@ -1,12 +1,7 @@
 // @ts-check
-import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
-
-/** TextMate grammar vendored from packages/vscode/syntaxes in the Katnip repo. */
-const katnipGrammar = JSON.parse(
-	readFileSync(new URL('./src/grammars/katnip.tmLanguage.json', import.meta.url), 'utf8'),
-);
+import katnipGrammar from '@katnip-org/grammar/katnip.tmLanguage.json' with { type: 'json' };
 
 // https://astro.build/config
 export default defineConfig({
@@ -77,6 +72,7 @@ export default defineConfig({
 					label: "Toolchain",
 					items: [
 						{ label: "CLI", slug: "toolchain/cli" },
+						{ label: "Packages and libraries", slug: "toolchain/packages" },
 						{ label: "VS Code extension", slug: "toolchain/vscode" },
 						{ label: "Embedding the compiler", slug: "toolchain/api" },
 					],

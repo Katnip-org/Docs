@@ -29,6 +29,8 @@ katnip build game.knip --compression 1   # faster build, larger file
 
 Imports, costumes, sounds and `import()` data files are resolved relative to the source file, and declared assets are packed into the `.sb3`. Runs the whole pipeline, so it type-checks too. On any error it prints the diagnostics and exits non-zero without writing a file — a build either produces a project that loads, or produces nothing.
 
+Inside a project with a `katnip.toml`, `build` first checks that `katnip.lock` is current and every library in `libs/` is intact, and stops if not. See [Building](/toolchain/packages/#building).
+
 ### `check`
 
 ```bash
@@ -79,7 +81,7 @@ katnip decompile <source> [output] [--split]
 
 Turns a `.sb3` into a Katnip project. Stage variables become top-level globals, the stage's scripts land in a `stage { }` block, and each sprite becomes a `sprite` block.
 
-The output is a **`.kpkg`**: a zip holding `main.knip` and every costume and sound under `assets/`, already declared with `costume` and `sound` lines, so it builds as-is. Output defaults to the source path with a `.kpkg` extension. Give an output path that doesn't end in `.kpkg` and the files are unpacked into that folder instead:
+The output is a **`.kpkg`**: a zip holding `main.knip`, a `katnip.toml` with a `[package]` section named after the `.sb3`, and every costume and sound under `assets/`, already declared with `costume` and `sound` lines, so it builds as-is. Output defaults to the source path with a `.kpkg` extension. Give an output path that doesn't end in `.kpkg` and the files are unpacked into that folder instead:
 
 ```bash
 katnip decompile game.sb3                 # game.kpkg
@@ -95,6 +97,19 @@ The result is a starting point, not a perfect round trip:
 * A costume or sound listed in the project but missing from the zip is skipped, with a `# missing from the sb3` comment.
 * Anything compiled from Katnip decompiles to what it became. A returning procedure comes back as a `void` one writing to a `name_ret` variable, plus the compiler's helper lists.
 * A block with no Katnip form is left out of the code and marked with a `# unsupported: <opcode>` comment, so search for that marker before rebuilding.
+
+### Package commands
+
+```bash
+katnip add <source>          # a .kpkg from an https:// URL or a file
+katnip add --path <dir>      # a library folder, read in place
+katnip install               # rebuild libs/ from katnip.lock
+katnip update [name]         # re-fetch and re-resolve within the declared ranges
+katnip remove <name>         # drop a dependency and whatever only it needed
+katnip pack                  # build <name>-<version>.kpkg from the current library
+```
+
+They work on the project whose `katnip.toml` is in the current folder or above, and print failures as `error[code]: message`. Full details, flags and error codes are on [Packages and libraries](/toolchain/packages/).
 
 ### `help`
 

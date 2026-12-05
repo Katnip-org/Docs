@@ -158,6 +158,18 @@ This page mirrors `features.md` in the compiler repository. For the practical "w
   * 🟢 Every error inside a module is reported at the import as `path:line:col: message`.
   * 🟢 A file that declares sprites must be imported with `as *` or a name list.
   * 🟡 Structs share one namespace across files. One name with two shapes is an error, so rename one.
+* 🟢 **Sprite renames** — `import Cat as Kitty from "./x.knip";` emits the sprite as `Kitty`, and the file's literal references to it follow.
+
+## Packages
+
+* 🟢 **Manifest** — `katnip.toml` with `[package]`, `[library]` (`entry`, `namespace`) and `[dependencies]` (remote, path, or both; root-only `prefix`).
+* 🟢 **Package imports** — `import "name";` resolves a declared dependency's entry file, in every import form. Undeclared and uninstalled packages are errors at the import.
+* 🟢 **Emitted prefix** — a library's variables, procs and broadcasts carry its prefix in the `.sb3`, whatever alias it's imported under; sprites keep their names. Two libraries with one prefix are an error.
+* 🟢 **Resolution** — breadth-first, flat, one version per name, no backtracking; caret, tilde, `>=` and exact ranges. Path dependencies win their name.
+* 🟢 **Lock and `libs/`** — `katnip.lock` records version, source and tree hash; `build` refuses a stale lock or an edited library.
+* 🟢 **`.kpkg` archives** — validated in memory: path escapes, symlinks, case collisions, size, file count and compression ratio.
+* 🟢 **CLI** — `add`, `install`, `update`, `remove`, `pack`.
+* 🔴 **Registry** — none; packages are fetched from an `https://` URL or a file.
 
 ## Structs
 
@@ -216,7 +228,7 @@ Every enum-typed parameter above is reachable two ways: the namespaced member (`
 
 ## Tooling
 
-* 🟢 **CLI** — `katnip tokenize`, `parse`, `check`, `lower`, `build`, `decompile`, `help`.
+* 🟢 **CLI** — `katnip tokenize`, `parse`, `check`, `lower`, `build`, `decompile`, `help`, and the package commands `add`, `install`, `update`, `remove`, `pack`.
   * 🟡 `check` does not read `costume` or `sound` files, and `lower` reports them and data files as missing.
 * 🟡 **Decompiler** — `katnip decompile` writes a `.kpkg` (source plus every costume and sound), or a folder; `--split` gives one file per sprite. Cloud variables, sprite names and asset names round-trip. Types come back as `any`, and blocks with no Katnip form become `# unsupported` comments.
 * 🟢 **Error reporting** — source spans with line and column, colorized output, multiple errors per run; analysis continues past syntax errors so semantic errors surface alongside them.

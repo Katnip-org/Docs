@@ -14,9 +14,10 @@ import "../lib/shapes.knip";
 import "./thing.knip" as util;
 import "./globals.knip" as *;
 import perimeter, Cat from "./shapes.knip";
+import "vector-math";
 ```
 
-Paths are relative to the importing file. The `.knip` extension is optional. Imports go at the top of the file.
+Paths are relative to the importing file. A bare name with no `./`, like `"vector-math"`, is a [package import](/toolchain/packages/#importing): a library your `katnip.toml` depends on. The `.knip` extension is optional. Imports go at the top of the file.
 
 | Form | What you get |
 | --- | --- |
@@ -158,6 +159,14 @@ import feed, Cat from "./pets.knip";   # Cat joins the build; Dog doesn't
 ```
 
 A name the file doesn't have as a public symbol (`has no public 'nope'`) is an error, and so is a picked name that clashes with one of yours.
+
+A sprite in the list can be renamed with `as`. It joins the build under the new name, and the file's own references to it, such as `motion.goTo("Cat")`, follow:
+
+```katnip
+import Cat as Kitty, Dog from "./pets.knip";
+```
+
+Only sprites can be renamed this way, and one sprite can't be imported under two names.
 
 ## Imports are not re-exported
 

@@ -96,10 +96,37 @@ Assets are only found when you supply a `readAsset`. Without it, every `costume`
 
 ```ts
 type ImportResolver = (specifier: string, fromPath: string)
-    => { path: string; source: string } | null;
+    => ResolvedModule | { error: string } | null;
+
+interface ResolvedModule {
+    path: string;
+    source: string;
+    namespace?: string;      // what an import without `as` binds; defaults to the file's stem
+    packagePrefix?: string;  // set for a package's entry file: the prefix its names are emitted under
+}
 ```
 
-Return `null` for an unresolvable specifier; the compiler reports it against the importing file with a source span.
+Return `null` for an unresolvable specifier, or `{ error }` to say why; the compiler reports it against the importing file with a source span.
+
+### Files and packages, from Node
+
+`@katnip-org/compiler/node` has the resolvers the CLI and the VS Code extension use. `projectResolver` handles relative files and [package imports](/toolchain/packages/#importing), reading `katnip.toml`, `katnip.lock` and `libs/` from the entry file's project:
+
+```js
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { compileToSb3 } from "@katnip-org/compiler";
+import { fileAssetReader, projectResolver } from "@katnip-org/compiler/node";
+
+const entry = path.resolve("game/main.knip");
+const { sb3, errors } = compileToSb3(readFileSync(entry, "utf8"), {
+    path: entry,
+    resolve: projectResolver(entry),
+    readAsset: fileAssetReader,
+});
+```
+
+`projectResolver(entry, open)` and `fileResolver(open)` take an optional `open(path)` that returns an editor's unsaved text, or `undefined` to read the disk. They don't check the lock or the library hashes the way `katnip build` does.
 
 ### Filesystem, as the CLI does
 
@@ -169,12 +196,12 @@ For a virtual filesystem, key a map by resolved path and return `files[resolved]
 ```ts
 decompileSb3(sb3: Uint8Array): string
 decompileProject(project: Sb3Project): string
-decompileSb3ToKpkg(sb3: Uint8Array, options?: { split?: boolean }): Uint8Array
+decompileSb3ToKpkg(sb3: Uint8Array, options?: { split?: boolean; name?: string }): Uint8Array
 ```
 
 `decompileSb3` takes the `.sb3` bytes and returns `.knip` source, and throws if the zip has no `project.json`. `decompileProject` does the same from an already-parsed `project.json`. Neither one extracts assets.
 
-`decompileSb3ToKpkg` returns the zipped `.kpkg`, the same one `katnip decompile` writes: `main.knip` and its costumes and sounds, or one file per sprite with `split`. The limits are listed under [`katnip decompile`](/toolchain/cli/#decompile).
+`decompileSb3ToKpkg` returns the zipped `.kpkg`, the same one `katnip decompile` writes: `main.knip` and its costumes and sounds, or one file per sprite with `split`, plus a `katnip.toml` whose package name comes from `name` (default `project`). The limits are listed under [`katnip decompile`](/toolchain/cli/#decompile).
 
 ## Editor helpers
 
