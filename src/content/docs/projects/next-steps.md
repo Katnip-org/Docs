@@ -2,8 +2,7 @@
 title: "Where to go next"
 ---
 
-Three projects in, you have used most of what Katnip can currently compile. Here is what to
-read depending on what you want to do.
+Three projects in, you have used most of what Katnip can currently compile. Here is what to read depending on what you want to do.
 
 ## Fill in the language
 
@@ -18,10 +17,7 @@ read depending on what you want to do.
 
 ## Recursion works — try it
 
-Scratch custom blocks cannot return values, and a naive workaround breaks the moment a
-procedure calls itself. Katnip runs a Tarjan SCC pass over your call graph and gives
-recursive procedures a return **stack** instead of a return variable, so this produces
-correct answers in a real `.sb3`:
+Scratch custom blocks cannot return values, and a naive workaround breaks the moment a procedure calls itself. Katnip runs a Tarjan SCC pass over your call graph and gives recursive procedures a return **stack** instead of a return variable, so this produces correct answers in a real `.sb3`:
 
 ```katnip
 proc fib(n: num) -> num {
@@ -32,16 +28,13 @@ proc fib(n: num) -> num {
 }
 ```
 
-It is genuinely worth building once and watching run. Details in
-[Returning values](/language/procedures/#returning-values).
+It is genuinely worth building once and watching run. Details in [Returning values](/language/procedures/#returning-values).
 
-Remember that a variable declared inside a procedure does **not** survive recursion — pass
-state through parameters.
+Remember that a variable declared inside a procedure does **not** survive recursion — pass state through parameters.
 
 ## Reach blocks the stdlib has not wrapped
 
-An empty body plus `@opcode` says "this procedure *is* that Scratch block". The stdlib is
-written this way, as `.knip` files rather than compiler special-cases, so you can do it too:
+An empty body plus `@opcode` says "this procedure *is* that Scratch block". The stdlib is written this way, as `.knip` files rather than compiler special-cases, so you can do it too:
 
 ```katnip
 proc glue(@opcode = "operator_join", a: str, b: str) -> str {}
@@ -49,18 +42,13 @@ proc glue(@opcode = "operator_join", a: str, b: str) -> str {}
 private name: str = glue("Kat", "nip");
 ```
 
-Check the stdlib first. `motion.x`, `math.random`, `math.round`, `math.sqrt` and the trig
-functions are already there. See [motion](/stdlib/motion/) and [math](/stdlib/math-console/#math).
+Check the stdlib first. `motion.x`, `math.random`, `math.round`, `math.sqrt` and the trig functions are already there. See [motion](/stdlib/motion/) and [math](/stdlib/math-console/#math).
 
-This works for any opcode codegen has slot metadata for; unknown ones fail the build rather
-than emitting a broken project. See [Decorators](/language/decorators/#opcode).
+This works for any opcode codegen has slot metadata for; unknown ones fail the build rather than emitting a broken project. See [Decorators](/language/decorators/#opcode).
 
 ## Read the real examples
 
-The compiler repository ships two files that are kept building, and they are the best
-single reference for "does this actually build". `examples/all.knip` uses every feature
-that lowers, exactly once each, with a comment on every line;
-`examples/codegen.knip` is a fuller project, including a recursive `fib`.
+The compiler repository ships two files that are kept building, and they are the best single reference for "does this actually build". `examples/all.knip` uses every feature that lowers, exactly once each, with a comment on every line; `examples/codegen.knip` is a fuller project, including a recursive `fib`.
 
 ```bash
 katnip build examples/all.knip
@@ -68,16 +56,12 @@ katnip build examples/codegen.knip
 ```
 
 :::caution
-Other files in `examples/` — `example.knip`, `showcase.knip`, `stdlib.knip`, `proc.knip`,
-`overload.knip`, `oos.knip`, `typeof.knip` — are older analyzer tests. They use
-`console.log`, `typeof`, `math.pow`, and syntax that was never implemented, and they **do
-not build**. Do not copy from them.
+Other files in `examples/` — `example.knip`, `showcase.knip`, `stdlib.knip`, `proc.knip`, `overload.knip`, `oos.knip`, `typeof.knip` — are older analyzer tests. They use `console.log`, `typeof`, `math.pow`, and syntax that was never implemented, and they **do not build**. Do not copy from them.
 :::
 
 ## Know the edges
 
-[Known gaps](/reference/known-gaps/) is the page to read before planning anything
-ambitious. The short version:
+[Known gaps](/reference/known-gaps/) is the page to read before planning anything ambitious. The short version:
 
 * a struct works through its fields; a whole struct can't be printed or compared
 * `console.log`, `console.warn`, `console.error` and `typeof` fail the build
@@ -85,22 +69,16 @@ ambitious. The short version:
 * imports build, and a module can own state, but a struct type does not cross
 * an enum slot takes a member or a matching literal, but never a computed value
 
-[Feature status](/reference/feature-status/) has the full per-feature table if you want the
-complete picture.
+[Feature status](/reference/feature-status/) has the full per-feature table if you want the complete picture.
 
 ## Improve the workflow
 
-* [VS Code extension](/toolchain/vscode/) — diagnostics as you type, and a build
-  command, which beats a terminal round trip.
-* [CLI](/toolchain/cli/): `tokenize`, `parse`, `lower` let you see exactly what each
-  stage did with your code, and `decompile` turns an existing `.sb3` into source.
-* [Embedding the compiler](/toolchain/api/) — `checkSource` and `compileToSb3` are
-  exported, with a pluggable import resolver, if you want to build a playground or a
-  different editor integration.
+* [VS Code extension](/toolchain/vscode/) — diagnostics as you type, and a build command, which beats a terminal round trip.
+* [CLI](/toolchain/cli/): `tokenize`, `parse`, `lower` let you see exactly what each stage did with your code, and `decompile` turns an existing `.sb3` into source.
+* [Embedding the compiler](/toolchain/api/) — `checkSource` and `compileToSb3` are exported, with a pluggable import resolver, if you want to build a playground or a different editor integration.
 
 ## Contribute
 
-The roadmap, in the maintainers' own priority order, is at the bottom of
-[Feature status](/reference/feature-status/).
+The roadmap, in the maintainers' own priority order, is at the bottom of [Feature status](/reference/feature-status/).
 
 [github.com/Katnip-org/Katnip](https://github.com/Katnip-org/Katnip)

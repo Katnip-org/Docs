@@ -2,11 +2,9 @@
 title: "Project 2 — A clicking game"
 ---
 
-**You will build:** click the cat before the timer runs out. It jumps, your streak grows,
-a second sprite keeps score.
+**You will build:** click the cat before the timer runs out. It jumps, your streak grows, a second sprite keeps score.
 
-**You will learn:** globals vs sprite members, `if`/`switch`, `while`, broadcasts between
-sprites, string interpolation, and how to pick random numbers.
+**You will learn:** globals vs sprite members, `if`/`switch`, `while`, broadcasts between sprites, string interpolation, and how to pick random numbers.
 
 Make a file called `clicker.knip`.
 
@@ -33,9 +31,7 @@ sprite Cat {
 
 Build and run. Clicking the cat scores.
 
-`f"Score: {score}"` is an **interpolated string**. It compiles to Scratch's `join` block —
-and it is the practical way to put a number into a text slot, because the `Str()` cast only
-changes the type the checker sees.
+`f"Score: {score}"` is an **interpolated string**. It compiles to Scratch's `join` block — and it is the practical way to put a number into a text slot, because the `Str()` cast only changes the type the checker sees.
 
 ## Step 2 — Make it move
 
@@ -71,9 +67,7 @@ The difference between `score` and `streak` matters:
 | `score` | top level | the stage | every sprite |
 | `streak` | inside `Cat` | the Cat sprite | Cat only |
 
-If you had named the member `score` too, Scratch could not represent it — stage and sprite
-names resolve together. Katnip lets you write it and renames the sprite's copy to
-`Cat_score` in the output.
+If you had named the member `score` too, Scratch could not represent it — stage and sprite names resolve together. Katnip lets you write it and renames the sprite's copy to `Cat_score` in the output.
 
 ## Step 4 — A procedure with a side effect
 
@@ -111,9 +105,7 @@ Change the cat's size with the streak, so the game gets visibly harder:
         }
 ```
 
-`switch` compiles to an if/else chain, which has two consequences worth committing to
-memory: **there is no fallthrough**, and **there is no exhaustiveness check**. Always write
-a `default`.
+`switch` compiles to an if/else chain, which has two consequences worth committing to memory: **there is no fallthrough**, and **there is no exhaustiveness check**. Always write a `default`.
 
 A case can hold several values — `case (0, 1) { ... }` matches either.
 
@@ -142,14 +134,11 @@ public timeLeft: num = 20;
     }
 ```
 
-The `wait(0.1)` is not optional. A `while` loop with no wait and no motion blocks pins
-Scratch's scheduler and the project stops responding — the same trap as a
-run-without-screen-refresh loop in the block editor.
+The `wait(0.1)` is not optional. A `while` loop with no wait and no motion blocks pins Scratch's scheduler and the project stops responding — the same trap as a run-without-screen-refresh loop in the block editor.
 
 ## Step 7 — A second sprite
 
-A sprite cannot call another sprite's procedure; custom blocks belong to a target.
-Broadcasts are the only cross-sprite control flow there is.
+A sprite cannot call another sprite's procedure; custom blocks belong to a target. Broadcasts are the only cross-sprite control flow there is.
 
 ```katnip
 sprite Scoreboard {
@@ -175,8 +164,7 @@ The pattern is worth naming, because you will use it constantly:
 * **data** travels through a top-level `public` variable — a stage global
 * **timing** travels through the broadcast
 
-`events.broadcast` fires and returns immediately. `events.broadcastAndWait` blocks until
-every receiver has finished — use that when the next line depends on the result.
+`events.broadcast` fires and returns immediately. `events.broadcastAndWait` blocks until every receiver has finished — use that when the next line depends on the result.
 
 ## The finished file
 
@@ -247,9 +235,7 @@ sprite Scoreboard {
 ```
 
 :::note
-Both sprites are the default cat costume, so the Scoreboard is a second cat at the top of
-the stage. Give it its own artwork with a `costume "./blank.svg";` line at the top of the
-sprite — see [Costumes and sounds](/language/sprites-and-events/#costumes-and-sounds).
+Both sprites are the default cat costume, so the Scoreboard is a second cat at the top of the stage. Give it its own artwork with a `costume "./blank.svg";` line at the top of the sprite — see [Costumes and sounds](/language/sprites-and-events/#costumes-and-sounds).
 :::
 
 ## Try it yourself
@@ -261,5 +247,4 @@ sprite — see [Costumes and sounds](/language/sprites-and-events/#costumes-and-
 
 ## Next
 
-[Project 3 — Falling treats](/projects/03-falling-treats/), where you spawn clones and track state
-in lists.
+[Project 3 — Falling treats](/projects/03-falling-treats/), where you spawn clones and track state in lists.

@@ -34,8 +34,7 @@ motion.glideTo(1, 100, 50);
 motion.glideTo(1, "_random_");
 ```
 
-Target strings: `"_random_"`, `"_mouse_"`, or a sprite's name. This menu also lists sprite
-names, so the parameter keeps its `| str` arm and takes a computed name too.
+Target strings: `"_random_"`, `"_mouse_"`, or a sprite's name. This menu also lists sprite names, so the parameter keeps its `| str` arm and takes a computed name too.
 
 ## Pointing
 
@@ -55,8 +54,7 @@ motion.point(motion.Target.MOUSE);   # identical
 motion.point("Apple");               # another sprite
 ```
 
-The overloads resolve on the argument type, so a `num` picks
-`motion_pointindirection` and a string picks `motion_pointtowards`.
+The overloads resolve on the argument type, so a `num` picks `motion_pointindirection` and a string picks `motion_pointtowards`.
 
 ## Changing x and y
 
@@ -106,8 +104,7 @@ private cx: num = sensing.getProperty("x position", "Cat");
 
 ## Full enum reference
 
-Reference a member through the namespace (`motion.Target.RANDOM`), or pass the value as a
-literal — both compile to the same block.
+Reference a member through the namespace (`motion.Target.RANDOM`), or pass the value as a literal — both compile to the same block.
 
 | `motion.Target` | Value |
 | --- | --- |

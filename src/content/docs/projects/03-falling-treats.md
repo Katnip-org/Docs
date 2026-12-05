@@ -2,11 +2,9 @@
 title: "Project 3 — Falling treats"
 ---
 
-**You will build:** treats fall from the top of the stage, you catch them with a basket
-that follows the mouse, three misses and it is over.
+**You will build:** treats fall from the top of the stage, you catch them with a basket that follows the mouse, three misses and it is over.
 
-**You will learn:** clones and per-clone state, lists, parallel scripts, spawner loops,
-game-over signalling, and why a proc-local variable is dangerous here.
+**You will learn:** clones and per-clone state, lists, parallel scripts, spawner loops, game-over signalling, and why a proc-local variable is dangerous here.
 
 Make a file called `treats.knip`.
 
@@ -28,9 +26,7 @@ sprite Basket {
 
 `forever` is Scratch's forever block, and the loop keeps the basket under the mouse.
 
-No `wait` in this loop, and that is correct: `motion.setX` yields to the scheduler on its
-own, the same way a Scratch `forever` containing a motion block does. A `forever`
-containing *only* arithmetic would hang the project.
+No `wait` in this loop, and that is correct: `motion.setX` yields to the scheduler on its own, the same way a Scratch `forever` containing a motion block does. A `forever` containing *only* arithmetic would hang the project.
 
 ## Step 2 — One falling treat
 
@@ -47,15 +43,9 @@ sprite Treat {
 }
 ```
 
-Run it. One treat falls, and the loop never ends if you miss — it keeps falling forever
-past the bottom of the stage. Scratch sprites do not leave the stage; they stick to the
-edge.
+Run it. One treat falls, and the loop never ends if you miss — it keeps falling forever past the bottom of the stage. Scratch sprites do not leave the stage; they stick to the edge.
 
-`sensing.touching("Basket")` takes a plain string. Its parameter type is
-`TouchTarget | str`: the menu lists the two fixed targets `"_edge_"` and `"_mouse_"` *and*
-every sprite name, so the `str` arm is there to carry names like `"Basket"`. The two fixed
-ones can also be written as members — `sensing.TouchTarget.EDGE` is `"_edge_"`. See
-[Passing a menu value](/stdlib/#passing-a-menu-value).
+`sensing.touching("Basket")` takes a plain string. Its parameter type is `TouchTarget | str`: the menu lists the two fixed targets `"_edge_"` and `"_mouse_"` *and* every sprite name, so the `str` arm is there to carry names like `"Basket"`. The two fixed ones can also be written as members — `sensing.TouchTarget.EDGE` is `"_edge_"`. See [Passing a menu value](/stdlib/#passing-a-menu-value).
 
 ## Step 3 — Catch the miss
 
@@ -76,8 +66,7 @@ public lives: num = 3;
 
 ## Step 4 — Clones
 
-One treat is not a game. Turn the sprite into a spawner and move the falling behaviour into
-a clone handler:
+One treat is not a game. Turn the sprite into a spawner and move the falling behaviour into a clone handler:
 
 ```katnip
 sprite Treat {
@@ -111,8 +100,7 @@ sprite Treat {
 }
 ```
 
-The original hides itself and does nothing but spawn. Each clone runs `clone.onStart()`
-independently, with its own `speed`.
+The original hides itself and does nothing but spawn. Each clone runs `clone.onStart()` independently, with its own `speed`.
 
 **This is the important part of the whole project:**
 
@@ -122,14 +110,10 @@ independently, with its own `speed`.
 | sprite member — `private speed` | **Yes** — each clone has its own |
 | `private` declared inside a proc | **No** — a mangled global, shared by everything |
 
-So `speed` had to be a sprite member. Had you declared it `private` inside a procedure
-instead, every clone would share one variable and they would all fall at whatever speed
-the most recent clone picked. That is the single most common way to lose an evening in
-clone-heavy Katnip.
+So `speed` had to be a sprite member. Had you declared it `private` inside a procedure instead, every clone would share one variable and they would all fall at whatever speed the most recent clone picked. That is the single most common way to lose an evening in clone-heavy Katnip.
 
 :::note
-Scratch caps a project at 300 clones. Past that, `clone.create` silently does nothing.
-Always `clone.delete()` when a clone is finished — note both exits above do.
+Scratch caps a project at 300 clones. Past that, `clone.create` silently does nothing. Always `clone.delete()` when a clone is finished — note both exits above do.
 :::
 
 ## Step 5 — Lists
@@ -171,16 +155,10 @@ sprite Treat {
 Three things about lists:
 
 * **They are 1-indexed**, like Scratch's. `math.random(1, 3)` indexes `treatNames` directly.
-* **`treatNames` and `treatScores` are baked into the project file**, because every element
-  is a literal. If any element needed a block to compute, the whole list would instead be
-  rebuilt by a green-flag script — which matters when another script reads it early.
-* **`history` is declared at the top level so it is baked into the project file.** A list
-  declared inside a proc or handler does lower, but it is cleared and refilled at that
-  point on every run — fine for scratch space, wrong for something you want to accumulate
-  across runs.
+* **`treatNames` and `treatScores` are baked into the project file**, because every element is a literal. If any element needed a block to compute, the whole list would instead be rebuilt by a green-flag script — which matters when another script reads it early.
+* **`history` is declared at the top level so it is baked into the project file.** A list declared inside a proc or handler does lower, but it is cleared and refilled at that point on every run — fine for scratch space, wrong for something you want to accumulate across runs.
 
-`history.show()` puts the list monitor on the stage — the cheapest debugger you have, since
-`console.log` does not compile.
+`history.show()` puts the list monitor on the stage — the cheapest debugger you have, since `console.log` does not compile.
 
 ## Step 6 — Game over
 
@@ -230,9 +208,7 @@ And a handler cleans up:
     }
 ```
 
-`stop(StopType.OTHER_SCRIPTS_IN_SPRITE)` kills the spawner and every clone still falling.
-`StopType` is a **prelude** enum, so its members *are* reachable — unlike the namespaced
-ones. The other options are `StopType.ALL` and `StopType.THIS_SCRIPT`.
+`stop(StopType.OTHER_SCRIPTS_IN_SPRITE)` kills the spawner and every clone still falling. `StopType` is a **prelude** enum, so its members *are* reachable — unlike the namespaced ones. The other options are `StopType.ALL` and `StopType.THIS_SCRIPT`.
 
 ## The finished file
 
@@ -316,9 +292,7 @@ sprite Treat {
 ```
 
 :::caution
-A naming collision to know about: a `sprite` and an `enum` share one namespace. An
-`enum Treat { ... }` alongside `sprite Treat { ... }` is a hard error —
-`'Treat' is already declared in this scope`.
+A naming collision to know about: a `sprite` and an `enum` share one namespace. An `enum Treat { ... }` alongside `sprite Treat { ... }` is a hard error — `'Treat' is already declared in this scope`.
 :::
 
 ## Try it yourself
@@ -326,8 +300,7 @@ A naming collision to know about: a `sprite` and an `enum` share one namespace. 
 * Show the caught total with `showVariable(caught)`.
 * Make some treats bad — catching one costs a life. `kind` already distinguishes them.
 * Speed the spawner up over time: replace the fixed `wait(0.8)` with a global that shrinks.
-* Add a high-score list, sorted. You will need to write your own sort, walking indices, and
-  `insert` puts a new score in the right place.
+* Add a high-score list, sorted. You will need to write your own sort, walking indices, and `insert` puts a new score in the right place.
 
 ## Next
 

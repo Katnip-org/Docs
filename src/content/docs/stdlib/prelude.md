@@ -31,8 +31,7 @@ public true: bool
 public false: bool
 ```
 
-Scratch has no boolean literal, so these are declared rather than lexed: `true` is
-`"true" == "true"` and `false` is `"false" == ""`.
+Scratch has no boolean literal, so these are declared rather than lexed: `true` is `"true" == "true"` and `false` is `"false" == ""`.
 
 ## `Key`
 
@@ -52,13 +51,9 @@ Used by `events.onKey` and `sensing.keyPressed`.
 | `Key.PLUS`, `Key.MINUS`, `Key.COMMA`, `Key.SLASH`, … | `"+"`, `"-"`, `","`, `"/"`, … (every printable symbol) |
 | `Key.SHIFT`, `Key.CONTROL`, `Key.ESCAPE`, `Key.BACKSPACE`, `Key.DELETE`, `Key.HOME`, `Key.END`, `Key.PAGE_UP`, `Key.PAGE_DOWN`, `Key.INSERT`, `Key.CAPS_LOCK`, `Key.SCROLL_LOCK` | `"shift"`, `"control"`, … |
 
-Scratch can detect `"enter"` and any single character, not just the keys in its menu. The
-named keys in the last row only work in TurboWarp. Vanilla Scratch never reports them as
-pressed.
+Scratch can detect `"enter"` and any single character, not just the keys in its menu. The named keys in the last row only work in TurboWarp. Vanilla Scratch never reports them as pressed.
 
-The letter members have no explicit value. Because `Key` is a stdlib enum, they fold to the
-bare member name — `Key.a` is `"a"`, which is exactly what the Scratch field wants — so
-both forms work everywhere:
+The letter members have no explicit value. Because `Key` is a stdlib enum, they fold to the bare member name — `Key.a` is `"a"`, which is exactly what the Scratch field wants — so both forms work everywhere:
 
 ```katnip
 events.onKey(Key.a) { ... }
@@ -68,8 +63,7 @@ sensing.keyPressed("up arrow");         # identical
 ```
 
 :::caution
-A literal is checked against `Key`. `"ctrl"` or `"A"` is an error listing every key. Both parameters are a bare `Key` — a computed string is not
-accepted; see [Known gaps](/reference/known-gaps/#no-cast-to-an-enum).
+A literal is checked against `Key`. `"ctrl"` or `"A"` is an error listing every key. Both parameters are a bare `Key` — a computed string is not accepted; see [Known gaps](/reference/known-gaps/#no-cast-to-an-enum).
 :::
 
 ## Strings and variables
@@ -80,8 +74,7 @@ showVariable(variable: any) -> void     ✅
 hideVariable(variable: any) -> void     ✅
 ```
 
-`showVariable` and `hideVariable` need a **plain variable reference**, not an expression —
-the Scratch block takes a variable field, not an input.
+`showVariable` and `hideVariable` need a **plain variable reference**, not an expression — the Scratch block takes a variable field, not an input.
 
 ```katnip
 showVariable(score);            # ✅
@@ -90,8 +83,7 @@ showVariable(score + 1);        # ⛔
 
 ## Operator procedures
 
-These exist so `<=`, `>=`, `^`, `!&`, `!|` and `!^` have something to compile to. You never
-call them by name; the IR routes the operator through them and inlines the body.
+These exist so `<=`, `>=`, `^`, `!&`, `!|` and `!^` have something to compile to. You never call them by name; the IR routes the operator through them and inlines the body.
 
 ```katnip
 nand(a: bool, b: bool) -> bool     # !&
@@ -119,10 +111,7 @@ for ((name, power), zip(names, powers)) { ... }
 for ((i, name), enumerate(names)) { ... }
 ```
 
-All three fold into the loop counter and never build a list or tuple. `range` is 1-based
-and stop-inclusive, like Scratch's own counter — `range(5)` is `1 2 3 4 5`. That `for`
-header is the only place any of them work. Used as a plain value they all infer their
-return type correctly and then go wrong, in two different ways:
+All three fold into the loop counter and never build a list or tuple. `range` is 1-based and stop-inclusive, like Scratch's own counter — `range(5)` is `1 2 3 4 5`. That `for` header is the only place any of them work. Used as a plain value they all infer their return type correctly and then go wrong, in two different ways:
 
 ```katnip
 private paired: (list<str>, list<num>) = zip(names, powers);   # ⛔ no slot metadata
@@ -130,9 +119,7 @@ private tagged: (list<num>, list<str>) = enumerate(names);     # ⛔ no slot met
 public  xs: list<num> = range(5);                              # ⛔ builds, and xs is EMPTY
 ```
 
-`zip` and `enumerate` fail the build. `range` does not — it silently produces an empty
-list, which is the more dangerous of the two. Walk by index instead if you need one outside
-a `for` header:
+`zip` and `enumerate` fail the build. `range` does not — it silently produces an empty list, which is the more dangerous of the two. Walk by index instead if you need one outside a `for` header:
 
 ```katnip
 for (i, names.length()) {
@@ -158,16 +145,11 @@ private answer: str = sensing.answer();
 private n: num = Num(answer);         # emits the `answer` reporter, nothing around it
 ```
 
-That makes them **type-checker assertions, not runtime conversions.** Scratch coerces at
-runtime anyway; `Num("abc")` does not become `0`, it stays `"abc"` in the block tree. Use a
-cast to tell the checker you know what a value is, not to change it.
+That makes them **type-checker assertions, not runtime conversions.** Scratch coerces at runtime anyway; `Num("abc")` does not become `0`, it stays `"abc"` in the block tree. Use a cast to tell the checker you know what a value is, not to change it.
 
-`Bool(x)` is the same in most places. In a boolean slot, though, it puts `x` in as-is, without
-the `= "true"` comparison Katnip would otherwise wrap it in, so Scratch applies its own
-truthiness.
+`Bool(x)` is the same in most places. In a boolean slot, though, it puts `x` in as-is, without the `= "true"` comparison Katnip would otherwise wrap it in, so Scratch applies its own truthiness.
 
-`List(v)` lets a plain value fill a list slot, and `Var(l)` lets a list fill a value slot. The
-generated block reads the other kind directly by its ID, which the Scratch VM allows:
+`List(v)` lets a plain value fill a list slot, and `Var(l)` lets a list fill a value slot. The generated block reads the other kind directly by its ID, which the Scratch VM allows:
 
 ```katnip
 for (x, List(v)) { ... }     # walk a variable as if it were a list
@@ -180,5 +162,4 @@ For `num` → `str` in the output, an interpolated string lowers to a real `join
 private s: str = f"{count}";
 ```
 
-`typeof` still resolves to a `katnip_*` opcode with no codegen metadata and throws
-`no slot metadata` at build time.
+`typeof` still resolves to a `katnip_*` opcode with no codegen metadata and throws `no slot metadata` at build time.

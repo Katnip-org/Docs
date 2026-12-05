@@ -2,8 +2,7 @@
 title: "sound"
 ---
 
-Plays and adjusts the sounds a sprite declares. See
-[Costumes and sounds](/language/sprites-and-events/#costumes-and-sounds) for loading the files.
+Plays and adjusts the sounds a sprite declares. See [Costumes and sounds](/language/sprites-and-events/#costumes-and-sounds) for loading the files.
 
 ```katnip
 sprite Cat {

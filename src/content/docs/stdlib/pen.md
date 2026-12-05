@@ -2,8 +2,7 @@
 title: "pen"
 ---
 
-The Scratch pen extension. Katnip detects the `pen_` opcode prefix and adds the extension
-to the project automatically — there is nothing to enable.
+The Scratch pen extension. Katnip detects the `pen_` opcode prefix and adds the extension to the project automatically — there is nothing to enable.
 
 ## Drawing
 
@@ -46,8 +45,7 @@ pen.setSize(3);
 pen.changeSize(1);
 ```
 
-`stamp` prints the sprite's current costume onto the pen layer, at its current position,
-size, and direction.
+`stamp` prints the sprite's current costume onto the pen layer, at its current position, size, and direction.
 
 ## Colour parameters
 

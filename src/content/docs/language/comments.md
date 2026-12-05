@@ -2,8 +2,7 @@
 title: "Comments"
 ---
 
-Katnip has six comment forms. All start with `#`. The character after the `#` picks the
-form.
+Katnip has six comment forms. All start with `#`. The character after the `#` picks the form.
 
 | Syntax | Span | Intent |
 | --- | --- | --- |
@@ -33,26 +32,21 @@ form.
 
 ## What "expanded", "collapsed" and "ignored" mean
 
-Scratch comments attach to blocks and can be shown open or folded in the editor. The three
-intents map onto that:
+Scratch comments attach to blocks and can be shown open or folded in the editor. The three intents map onto that:
 
 * **Expanded** — meant to appear open in the Scratch editor.
 * **Collapsed** — meant to appear folded.
-* **Ignored** — never meant to leave your source. Dropped by the lexer; the parser never
-  sees it.
+* **Ignored** — never meant to leave your source. Dropped by the lexer; the parser never sees it.
 
 :::caution
-Only the *ignored* forms currently do what they say. Expanded and collapsed comments are
-lexed into tokens, but the parser discards them, so **no comment reaches the `.sb3`**
-today. Use whichever form reads best in your editor; the distinction is forward-looking.
+Only the *ignored* forms currently do what they say. Expanded and collapsed comments are lexed into tokens, but the parser discards them, so **no comment reaches the `.sb3`** today. Use whichever form reads best in your editor; the distinction is forward-looking.
 
 See [Known gaps](/reference/known-gaps/#comments-stay-in-the-source).
 :::
 
 ## Conventions in the standard library
 
-The Katnip source uses `#>` for file headers — a collapsed multi-line comment at the top
-of a file:
+The Katnip source uses `#>` for file headers — a collapsed multi-line comment at the top of a file:
 
 ```katnip
 #> motion.knip ~ sprite motion blocks. <#

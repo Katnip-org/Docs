@@ -66,15 +66,12 @@ sprite Star {
 ```
 
 :::caution
-A variable declared inside a proc is a global. If two clones run the same procedure at
-once, they share it and will corrupt each other. In clone-heavy code, pass values as
-parameters and keep per-clone state in sprite members.
+A variable declared inside a proc is a global. If two clones run the same procedure at once, they share it and will corrupt each other. In clone-heavy code, pass values as parameters and keep per-clone state in sprite members.
 :::
 
 ## Limits
 
-Scratch caps a project at 300 clones. Past that, `clone.create` silently does nothing —
-there is no error, the clone just never starts. Delete clones when they finish.
+Scratch caps a project at 300 clones. Past that, `clone.create` silently does nothing — there is no error, the clone just never starts. Delete clones when they finish.
 
 ## Full enum reference
 
@@ -82,5 +79,4 @@ there is no error, the clone just never starts. Delete clones when they finish.
 | --- | --- |
 | `MYSELF` | `"_myself_"` |
 
-`clone.CloneTarget.MYSELF` and `"_myself_"` compile to the same block. The menu also lists
-sprite names, so the parameter keeps its `| str` arm and takes a computed name.
+`clone.CloneTarget.MYSELF` and `"_myself_"` compile to the same block. The menu also lists sprite names, so the parameter keeps its `| str` arm and takes a computed name.

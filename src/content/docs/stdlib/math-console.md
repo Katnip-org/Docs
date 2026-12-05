@@ -32,13 +32,11 @@ private roll: num = math.random(1, 6);
 private chance: num = math.random(0.0, 1.0);    # fractional
 ```
 
-A whole number written with a point keeps it, because Scratch treats the two differently:
-`math.random(0, 1)` picks 0 or 1, and `math.random(0.0, 1.0)` can pick anything between.
+A whole number written with a point keeps it, because Scratch treats the two differently: `math.random(0, 1)` picks 0 or 1, and `math.random(0.0, 1.0)` can pick anything between.
 
 ### Functions ✅
 
-`operator_mathop` is Scratch's one-block maths menu, and `math` wraps it twice: the raw
-`math.op`, plus a named `builds` procedure per operation that inlines to the same block.
+`operator_mathop` is Scratch's one-block maths menu, and `math` wraps it twice: the raw `math.op`, plus a named `builds` procedure per operation that inlines to the same block.
 
 ```katnip
 math.op(op: MathOp, value: num) -> num     ✅   # operator_mathop
@@ -73,8 +71,7 @@ Trigonometry is in **degrees**, as everywhere in Scratch.
 | `MathOp.COS` | `"cos"` | | `MathOp.EPOW` | `"e ^"` |
 | `MathOp.TAN` | `"tan"` | | `MathOp.TENPOW` | `"10 ^"` |
 
-Reach it through the namespace — `math.MathOp.SQRT`. A matching literal works too:
-`math.op("sqrt", 16)`.
+Reach it through the namespace — `math.MathOp.SQRT`. A matching literal works too: `math.op("sqrt", 16)`.
 
 ### `math.pow` ✅
 
@@ -82,10 +79,7 @@ Reach it through the namespace — `math.MathOp.SQRT`. A matching literal works 
 math.pow(base: num, exponent: num) -> num     ✅   # what ** calls
 ```
 
-A whole exponent is computed by multiplying, so `b ** 10` is exact. A fractional one goes through
-`e ^ (exponent * ln(base))`, and a negative base with a fractional exponent gives `NaN`. It is a
-procedure that runs without a screen refresh, added to the project only if used. The `**`
-operator skips it when plain blocks will do; see [Powers](/language/operators/#powers).
+A whole exponent is computed by multiplying, so `b ** 10` is exact. A fractional one goes through `e ^ (exponent * ln(base))`, and a negative base with a fractional exponent gives `NaN`. It is a procedure that runs without a screen refresh, added to the project only if used. The `**` operator skips it when plain blocks will do; see [Powers](/language/operators/#powers).
 
 ### What is missing
 
@@ -113,9 +107,7 @@ looks.say(f"Welcome, {name}!", 2);
 ```
 
 :::caution
-`log`, `warn` and `error` resolve to `katnip_*` opcodes with no codegen, so they type-check and
-then fail the build. You will see `console.log` in several example files. Those examples do not
-build.
+`log`, `warn` and `error` resolve to `katnip_*` opcodes with no codegen, so they type-check and then fail the build. You will see `console.log` in several example files. Those examples do not build.
 :::
 
 ### What to use instead of `log`

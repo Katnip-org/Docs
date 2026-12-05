@@ -3,9 +3,7 @@ title: "Modules and imports"
 ---
 
 :::note
-**Imports build, and a module can own state.** An imported procedure is lowered into every
-target that calls it, including the procedures it calls in turn. See
-[What crosses a file boundary](#what-crosses-a-file-boundary).
+**Imports build, and a module can own state.** An imported procedure is lowered into every target that calls it, including the procedures it calls in turn. See [What crosses a file boundary](#what-crosses-a-file-boundary).
 :::
 
 ## Importing
@@ -18,8 +16,7 @@ import "./globals.knip" as *;
 import perimeter, Cat from "./shapes.knip";
 ```
 
-Paths are relative to the importing file. The `.knip` extension is optional. Imports go at
-the top of the file.
+Paths are relative to the importing file. The `.knip` extension is optional. Imports go at the top of the file.
 
 | Form | What you get |
 | --- | --- |
@@ -64,9 +61,7 @@ private b: num = lib.secret;       # error: 'secret' is private
 
 ## What crosses a file boundary
 
-A module owns its variables, lists, dicts and structs, public and private. They live on the stage
-as `lib.x`, so names can't collide across files. An importer can read and write the public ones,
-and the module's own procedures can use all of them:
+A module owns its variables, lists, dicts and structs, public and private. They live on the stage as `lib.x`, so names can't collide across files. An importer can read and write the public ones, and the module's own procedures can use all of them:
 
 ```katnip
 # lib.knip
@@ -98,23 +93,18 @@ sprite Cat {
 
 A literal that is never written, like `SIDES` here, folds at the use site and adds no variable.
 
-Every error in an imported file is reported at the `import` line, as
-`path:line:col: message`, so you can see where in that file it is.
+Every error in an imported file is reported at the `import` line, as `path:line:col: message`, so you can see where in that file it is.
 
 Two limits:
 
-* A **struct type** does not cross. A public struct variable can be read and written through its
-  fields (`lib.pt.x`), but `lib.Pt(x = 1, y = 2)` and a `lib.Pt` annotation are errors.
-* **Struct names** share one namespace across files. One name with two shapes is an error, so
-  rename one.
+* A **struct type** does not cross. A public struct variable can be read and written through its fields (`lib.pt.x`), but `lib.Pt(x = 1, y = 2)` and a `lib.Pt` annotation are errors.
+* **Struct names** share one namespace across files. One name with two shapes is an error, so rename one.
 
 ## Unprefixed imports
 
 ### `as *`
 
-`import "./x.knip" as *;` brings in every public name with no prefix. Any sprites the file
-declares (and their costumes and sounds) join the build too. This lets you split a big project
-into one file per sprite:
+`import "./x.knip" as *;` brings in every public name with no prefix. Any sprites the file declares (and their costumes and sounds) join the build too. This lets you split a big project into one file per sprite:
 
 ```katnip
 # globals.knip
@@ -140,10 +130,7 @@ import "./cat.knip" as *;
 stage { events.onFlag() { score = 0; } }
 ```
 
-A public variable imported this way is a plain stage variable named `score`, with no prefix.
-A private one still gets its file's prefix (`globals.bonus`), so private names from different
-files don't collide. Importing the same file `as *` from several files, as above, gives you one
-shared declaration.
+A public variable imported this way is a plain stage variable named `score`, with no prefix. A private one still gets its file's prefix (`globals.bonus`), so private names from different files don't collide. Importing the same file `as *` from several files, as above, gives you one shared declaration.
 
 These are errors:
 
@@ -152,14 +139,11 @@ These are errors:
 * two sprites with the same name
 * a file that declares sprites, imported without `as *` or a name list
 
-`as *` doesn't re-export. `main.knip` gets `score` because it imports `globals.knip` itself,
-not through `cat.knip`.
+`as *` doesn't re-export. `main.knip` gets `score` because it imports `globals.knip` itself, not through `cat.knip`.
 
 ### Named imports
 
-`import a, b from "./x.knip";` brings in only the names you list, unprefixed. A name can be a
-public variable, procedure or sprite. Everything else in the file keeps its prefix, so its
-variables can't collide with yours:
+`import a, b from "./x.knip";` brings in only the names you list, unprefixed. A name can be a public variable, procedure or sprite. Everything else in the file keeps its prefix, so its variables can't collide with yours:
 
 ```katnip
 # pets.knip
@@ -173,8 +157,7 @@ sprite Dog { }
 import feed, Cat from "./pets.knip";   # Cat joins the build; Dog doesn't
 ```
 
-A name the file doesn't have as a public symbol (`has no public 'nope'`) is an error, and so is
-a picked name that clashes with one of yours.
+A name the file doesn't have as a public symbol (`has no public 'nope'`) is an error, and so is a picked name that clashes with one of yours.
 
 ## Imports are not re-exported
 
@@ -198,21 +181,14 @@ Each file names its own dependencies. There is no transitive namespace.
 
 ## The import graph
 
-Each file is read and parsed exactly once, no matter how many files import it.
-Unresolvable paths and import cycles are reported against the file that did the importing,
-with a source span.
+Each file is read and parsed exactly once, no matter how many files import it. Unresolvable paths and import cycles are reported against the file that did the importing, with a source span.
 
 ## Data files
 
-`import("./levels.csv")`, with parentheses and a `.csv` or `.json` path, is an expression that
-loads data rather than a module. See
-[Loading a list or dict from a file](/language/collections/#loading-a-list-or-dict-from-a-file).
+`import("./levels.csv")`, with parentheses and a `.csv` or `.json` path, is an expression that loads data rather than a module. See [Loading a list or dict from a file](/language/collections/#loading-a-list-or-dict-from-a-file).
 
 ## Resolvers
 
-Import resolution is pluggable. The CLI resolves against the filesystem; the VS Code
-extension prefers open documents so unsaved edits are picked up; an embedding can
-supply virtual files, which is how a browser playground would work.
+Import resolution is pluggable. The CLI resolves against the filesystem; the VS Code extension prefers open documents so unsaved edits are picked up; an embedding can supply virtual files, which is how a browser playground would work.
 
-If you are embedding the compiler, you pass a resolver — see
-[Embedding the compiler](/toolchain/api/).
+If you are embedding the compiler, you pass a resolver — see [Embedding the compiler](/toolchain/api/).

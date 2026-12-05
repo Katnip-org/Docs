@@ -2,8 +2,7 @@
 title: "list, dict, str"
 ---
 
-These three namespaces declare **methods** — procedures whose first parameter is named
-`self`. Both call forms type-check, but only one builds:
+These three namespaces declare **methods** — procedures whose first parameter is named `self`. Both call forms type-check, but only one builds:
 
 ```katnip
 scores.contains(4);           # method form     ✅
@@ -12,8 +11,7 @@ list.contains(scores, 4);     # namespace form  ⛔ "undeclared list 'list'"
 
 Use the method form everywhere.
 
-Language-level syntax for these types is in
-[Lists and dicts](/language/collections/); this page is the API surface.
+Language-level syntax for these types is in [Lists and dicts](/language/collections/); this page is the API surface.
 
 ## list
 
@@ -53,11 +51,9 @@ scores.merge(other);
 scores.merge(scores);                    # safe: the count is read once, up front
 ```
 
-`merge` takes a declared list or a slice, not a literal. On a `list<Struct>`, `insert` and
-`remove` work and `merge` does not; see [Struct lists](/language/enums-and-structs/#struct-lists-and-field-columns).
+`merge` takes a declared list or a slice, not a literal. On a `list<Struct>`, `insert` and `remove` work and `merge` does not; see [Struct lists](/language/enums-and-structs/#struct-lists-and-field-columns).
 
-List slices lower through a stdlib procedure, `sliceInto`, which cannot be called directly. Write
-`dst = xs[start:stop:step];` instead.
+List slices lower through a stdlib procedure, `sliceInto`, which cannot be called directly. Write `dst = xs[start:stop:step];` instead.
 
 ## dict
 
@@ -69,8 +65,7 @@ stock.values() -> list<V>          ✅   # live and read-only
 stock.merge(addition) -> void      ✅   # shared keys take the new value
 ```
 
-`keys()` and `values()` read the dict's column directly, so writing to one is a build error: it
-would put the columns out of step. Store one in a list to get a copy you can change:
+`keys()` and `values()` read the dict's column directly, so writing to one is a build error: it would put the columns out of step. Store one in a list to get a copy you can change:
 
 ```katnip
 for (name, stock.keys()) { looks.say(name, 1); }
@@ -82,8 +77,7 @@ names.add("extra");
 `merge` only takes a declared dict, not a literal.
 
 :::caution
-Keys are **case-insensitive**, because Scratch's list lookups are: `stock["APPLE"]` and
-`stock["apple"]` are the same entry.
+Keys are **case-insensitive**, because Scratch's list lookups are: `stock["APPLE"]` and `stock["apple"]` are the same entry.
 :::
 
 The rest of a dict is language syntax rather than a method:
@@ -107,8 +101,7 @@ greeting.contains(substring: str) -> bool   ✅   # operator_contains
 greeting.slice(start: num, stop: num, step: num = 1) -> str   ✅   # what s[a:b:c] calls
 ```
 
-That is the whole namespace so far. An `any` value has these methods too, so
-`answer.contains("y")` type-checks without a `Str()` cast.
+That is the whole namespace so far. An `any` value has these methods too, so `answer.contains("y")` type-checks without a `Str()` cast.
 
 Other string operations live elsewhere:
 
@@ -121,8 +114,7 @@ f"{greeting} {name}";       # interpolation, also join
 for (letter, greeting) { ... }
 ```
 
-There is no `split`, `replace`, `toUpper`, or `trim`. Slices cover substrings, see
-[Slices](/language/collections/#slices). Build the rest by walking characters:
+There is no `split`, `replace`, `toUpper`, or `trim`. Slices cover substrings, see [Slices](/language/collections/#slices). Build the rest by walking characters:
 
 ```katnip
 proc countChar(s: str, target: str) -> num {

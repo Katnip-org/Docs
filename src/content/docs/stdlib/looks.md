@@ -19,8 +19,7 @@ looks.say(f"{name} scored {score}", 2);
 looks.think("...");
 ```
 
-The message must be a `str`. Use an interpolated string to include a number — the `Str()`
-cast is not lowered yet.
+The message must be a `str`. Use an interpolated string to include a number — the `Str()` cast is not lowered yet.
 
 ## Costumes and backdrops
 
@@ -42,15 +41,10 @@ private c: any = looks.costume();            # number, the default
 private n: any = looks.costume("name");      # or looks.NumberName.NAME
 ```
 
-Backdrop strings: `"next backdrop"`, `"previous backdrop"`, `"random backdrop"`, or a
-backdrop name. That menu also lists backdrop names, so it keeps its `| str` arm and takes a
-computed name.
+Backdrop strings: `"next backdrop"`, `"previous backdrop"`, `"random backdrop"`, or a backdrop name. That menu also lists backdrop names, so it keeps its `| str` arm and takes a computed name.
 
 :::caution
-A costume or backdrop name has to exist on the target. Declare it with
-`costume "./file.svg" as name;` in the sprite (or in `stage { }` for a backdrop) — see
-[Costumes and sounds](/language/sprites-and-events/#costumes-and-sounds). A sprite with no
-declarations only has the default `costume1`.
+A costume or backdrop name has to exist on the target. Declare it with `costume "./file.svg" as name;` in the sprite (or in `stage { }` for a backdrop) — see [Costumes and sounds](/language/sprites-and-events/#costumes-and-sounds). A sprite with no declarations only has the default `costume1`.
 :::
 
 ## Size
@@ -89,8 +83,7 @@ looks.clearEffects();
 ```
 
 :::caution
-`GraphicEffect` members have no explicit value, so they fold to the bare member name — the
-literal form is `"GHOST"`, **uppercase**. `"ghost"` is an error.
+`GraphicEffect` members have no explicit value, so they fold to the bare member name — the literal form is `"GHOST"`, **uppercase**. `"ghost"` is an error.
 :::
 
 ## Layers
@@ -107,8 +100,7 @@ looks.changeLayer("backward", 2);
 
 ## Full enum reference
 
-Reference a member through the namespace (`looks.GraphicEffect.GHOST`), or pass the value
-as a literal.
+Reference a member through the namespace (`looks.GraphicEffect.GHOST`), or pass the value as a literal.
 
 | `looks.Backdrop` | Value |
 | --- | --- |

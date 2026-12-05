@@ -74,8 +74,7 @@ events.broadcast(broadcast: str) -> void          ✅
 events.broadcastAndWait(broadcast: str) -> void   ✅
 ```
 
-`broadcast` fires and returns immediately. `broadcastAndWait` blocks until every receiving
-script has finished.
+`broadcast` fires and returns immediately. `broadcastAndWait` blocks until every receiving script has finished.
 
 ```katnip
 events.broadcast("tally");
@@ -89,15 +88,12 @@ events.broadcast(f"level-{level}");
 ```
 
 :::caution
-Scratch registers broadcast names when the project loads, from the literal names it finds.
-A computed name only reaches a receiver whose literal name matches, so at least one
-`events.onBroadcast("level-1")` must exist for `f"level-{1}"` to arrive.
+Scratch registers broadcast names when the project loads, from the literal names it finds. A computed name only reaches a receiver whose literal name matches, so at least one `events.onBroadcast("level-1")` must exist for `f"level-{1}"` to arrive.
 :::
 
 ## Why broadcasts matter in Katnip
 
-A sprite cannot call another sprite's procedure — Scratch custom blocks belong to a target.
-Broadcasts are the only cross-sprite control flow there is. A common shape:
+A sprite cannot call another sprite's procedure — Scratch custom blocks belong to a target. Broadcasts are the only cross-sprite control flow there is. A common shape:
 
 ```katnip
 public score: num = 0;
@@ -116,5 +112,4 @@ sprite Scoreboard {
 }
 ```
 
-Data goes through a top-level `public` variable (a stage global); the *timing* goes through
-the broadcast.
+Data goes through a top-level `public` variable (a stage global); the *timing* goes through the broadcast.

@@ -2,9 +2,7 @@
 title: "Sprites and events"
 ---
 
-Nothing in Katnip runs until it is inside an event handler, and an event handler can only
-live inside a sprite. This is the same rule Scratch has — a stack of blocks with no hat on
-top never fires.
+Nothing in Katnip runs until it is inside an event handler, and an event handler can only live inside a sprite. This is the same rule Scratch has — a stack of blocks with no hat on top never fires.
 
 ## Declaring a sprite
 
@@ -30,13 +28,11 @@ A sprite body holds four kinds of thing:
 * **procs** — custom blocks available only to this sprite
 * **event handlers** — the scripts
 
-Each sprite becomes one target in the `.sb3`, plus the stage. Two sprites with the same name
-are an error.
+Each sprite becomes one target in the `.sb3`, plus the stage. Two sprites with the same name are an error.
 
 ### Scratch names
 
-`as "..."` gives a sprite a Scratch name that isn't a valid identifier. Blocks such as
-`sensing.getProperty(...)` and `motion.goTo(...)` look sprites up by this name:
+`as "..."` gives a sprite a Scratch name that isn't a valid identifier. Blocks such as `sensing.getProperty(...)` and `motion.goTo(...)` look sprites up by this name:
 
 ```katnip
 sprite Text as "Text & Cloud" { ... }
@@ -44,14 +40,11 @@ sprite Text as "Text & Cloud" { ... }
 private x: num = sensing.getProperty("x position", "Text & Cloud");
 ```
 
-A sprite can live in another file, which you import with `as *` or by name. See
-[Unprefixed imports](/language/modules/#unprefixed-imports).
+A sprite can live in another file, which you import with `as *` or by name. See [Unprefixed imports](/language/modules/#unprefixed-imports).
 
 ## The stage
 
-A `stage { }` block holds the same things a sprite body does, and its contents land on the
-stage target instead of a sprite. Use it for backdrops and for scripts that belong to no
-sprite:
+A `stage { }` block holds the same things a sprite body does, and its contents land on the stage target instead of a sprite. Use it for backdrops and for scripts that belong to no sprite:
 
 ```katnip
 stage {
@@ -63,14 +56,11 @@ stage {
 }
 ```
 
-There is no name after `stage`, and a sprite cannot be called `stage` — `sprite stage { }`
-is a parse error. Top-level `public` variables live on the stage too; the block is only
-needed when the stage has assets or scripts.
+There is no name after `stage`, and a sprite cannot be called `stage` — `sprite stage { }` is a parse error. Top-level `public` variables live on the stage too; the block is only needed when the stage has assets or scripts.
 
 ## Costumes and sounds
 
-`costume` and `sound` declarations pull a file into the project, the same way `import`
-pulls in a module:
+`costume` and `sound` declarations pull a file into the project, the same way `import` pulls in a module:
 
 ```katnip
 sprite Cat {
@@ -86,15 +76,10 @@ sprite Cat {
 ```
 
 * The path is relative to the `.knip` file, quoted, and ends with a semicolon.
-* `as name` sets the costume or sound name Scratch sees. Without it, the name is the file
-  stem — `sound "./assets/meow.wav";` is a sound called `meow`. A quoted name can be any
-  text: `costume "./assets/pipe.svg" as "|";`.
-* Declarations go at the sprite's top level, next to variables and procs; the first one
-  declared is the costume the sprite starts on.
-* Costumes accept `svg`, `png`, `jpg`, `jpeg`, `bmp` and `gif`; sounds accept `wav` and
-  `mp3`. Anything else is a type error on the path.
-* A file that does not exist is reported against the path, like an unresolvable import,
-  and the build produces nothing.
+* `as name` sets the costume or sound name Scratch sees. Without it, the name is the file stem — `sound "./assets/meow.wav";` is a sound called `meow`. A quoted name can be any text: `costume "./assets/pipe.svg" as "|";`.
+* Declarations go at the sprite's top level, next to variables and procs; the first one declared is the costume the sprite starts on.
+* Costumes accept `svg`, `png`, `jpg`, `jpeg`, `bmp` and `gif`; sounds accept `wav` and `mp3`. Anything else is a type error on the path.
+* A file that does not exist is reported against the path, like an unresolvable import, and the build produces nothing.
 * The same file used by several sprites is packed into the `.sb3` once and shared.
 * A bitmap is written at resolution 1, so a PNG shows at its own pixel size.
 
@@ -102,8 +87,7 @@ A sprite that declares no costumes keeps the default cat; declaring one replaces
 
 ## Event handlers
 
-Handlers come from the `events` and `clone` namespaces, and each maps to a Scratch hat
-block. The analyzer rejects them anywhere but a sprite's top level.
+Handlers come from the `events` and `clone` namespaces, and each maps to a Scratch hat block. The analyzer rejects them anywhere but a sprite's top level.
 
 ### Green flag
 
@@ -122,8 +106,7 @@ events.onKey(Key.SPACE) {
 }
 ```
 
-`Key` is a prelude enum: `Key.SPACE`, the arrows, `Key.ENTER`, `Key.ANY`, letters, digits and
-punctuation. See [`Key`](/stdlib/prelude/#key) for the full list.
+`Key` is a prelude enum: `Key.SPACE`, the arrows, `Key.ENTER`, `Key.ANY`, letters, digits and punctuation. See [`Key`](/stdlib/prelude/#key) for the full list.
 
 ### Sprite clicked
 
@@ -164,8 +147,7 @@ clone.onStart() {
 
 ## Broadcasts
 
-Broadcasts are how sprites talk to each other, since a sprite cannot call another
-sprite's procedures.
+Broadcasts are how sprites talk to each other, since a sprite cannot call another sprite's procedures.
 
 ```katnip
 events.broadcast("tally");           # fire and continue
@@ -179,9 +161,7 @@ events.broadcast(f"level-{level}");
 ```
 
 :::caution
-A computed broadcast name only reaches a receiver whose literal name matches. Scratch
-registers broadcasts by name at project load, so at least one `events.onBroadcast("...")`
-with that literal name must exist somewhere.
+A computed broadcast name only reaches a receiver whose literal name matches. Scratch registers broadcasts by name at project load, so at least one `events.onBroadcast("...")` with that literal name must exist somewhere.
 :::
 
 ## Clones
@@ -203,13 +183,11 @@ sprite Star {
 }
 ```
 
-`clone.create` takes `"_myself_"` or the name of another sprite. Sprite-private variables
-are per-clone in Scratch, exactly as in the block editor.
+`clone.create` takes `"_myself_"` or the name of another sprite. Sprite-private variables are per-clone in Scratch, exactly as in the block editor.
 
 ## Multiple handlers of the same kind
 
-A sprite can have as many handlers of a kind as you like. They become separate scripts and
-run concurrently, like separate stacks in Scratch:
+A sprite can have as many handlers of a kind as you like. They become separate scripts and run concurrently, like separate stacks in Scratch:
 
 ```katnip
 sprite Cat {
@@ -230,8 +208,7 @@ sprite Cat {
 
 ## Not supported
 
-* `self.x = 0`, `self.costume = "..."` — sprite property initializers appear in some older
-  examples but are not implemented. Set them in a green-flag handler instead:
+* `self.x = 0`, `self.costume = "..."` — sprite property initializers appear in some older examples but are not implemented. Set them in a green-flag handler instead:
 
   ```katnip
   events.onFlag() {

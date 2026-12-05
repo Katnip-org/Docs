@@ -28,9 +28,7 @@ private total: num = (a + b) * 2 % 10;
 | `<=` | *built* — `not (a > b)` |
 | `>=` | *built* — `not (a < b)` |
 
-Scratch has no `!=`, `<=` or `>=` block. Katnip declares them in the prelude as `builds`
-procedures and inlines the body at every use site, so `score <= 50` becomes a `not`
-wrapping a `>` — a nested reporter, not a procedure call.
+Scratch has no `!=`, `<=` or `>=` block. Katnip declares them in the prelude as `builds` procedures and inlines the body at every use site, so `score <= 50` becomes a `not` wrapping a `>` — a nested reporter, not a procedure call.
 
 ## Logic
 
@@ -50,22 +48,18 @@ if ((where >= 1) ^ (total <= 2)) {
 }
 ```
 
-Every logic operator needs `bool` operands, the same as `!`. Scratch would quietly treat
-`0`, `""` and `"false"` as false and everything else as true, but Katnip asks you to say
-what you mean:
+Every logic operator needs `bool` operands, the same as `!`. Scratch would quietly treat `0`, `""` and `"false"` as false and everything else as true, but Katnip asks you to say what you mean:
 
 ```katnip
 if (lives && ready) { ... }       # error, if lives is a num
 if (lives > 0 && ready) { ... }   # ✅
 ```
 
-Both sides are always evaluated. There is no short-circuiting, because Scratch's `and` and
-`or` blocks evaluate both inputs.
+Both sides are always evaluated. There is no short-circuiting, because Scratch's `and` and `or` blocks evaluate both inputs.
 
 ## Boolean shape coercion
 
-Scratch distinguishes round reporter slots from hexagonal boolean slots, and will not let
-a round block sit in a hexagonal one. Katnip handles this for you:
+Scratch distinguishes round reporter slots from hexagonal boolean slots, and will not let a round block sit in a hexagonal one. Katnip handles this for you:
 
 * a round reporter entering a boolean slot is wrapped automatically
 * a literal in a boolean slot becomes a comparison
@@ -88,13 +82,9 @@ Prefix a string with `f` and put expressions in `{}`:
 looks.say(f"{name} scored {score}", 1);
 ```
 
-This folds into a right-nested `join` chain. An f-string is always a string, even one with a
-single hole: `f"{count}"` joins `count` with `""`, so it turns a `num` into a `str` in the
-output. To change only the type the checker sees, use [`Str()`](/stdlib/prelude/#casts).
+This folds into a right-nested `join` chain. An f-string is always a string, even one with a single hole: `f"{count}"` joins `count` with `""`, so it turns a `num` into a `str` in the output. To change only the type the checker sees, use [`Str()`](/stdlib/prelude/#casts).
 
-An interpolation is a full expression, and it may contain strings — of either quote style,
-and f-strings of their own. The lexer keeps a stack of string frames, so nesting resumes
-the outer string correctly:
+An interpolation is a full expression, and it may contain strings — of either quote style, and f-strings of their own. The lexer keeps a stack of string frames, so nesting resumes the outer string correctly:
 
 ```katnip
 looks.say(f"{countChar("banana", "a")}");     # ✅
@@ -102,9 +92,7 @@ looks.say(f"{countChar('banana', 'a')}");     # ✅
 looks.say(f"outer {f"inner {name}"} end");    # ✅
 ```
 
-An **unterminated** string — a missing closing quote, or a `{` interpolation never closed —
-is reported as `Unterminated string literal` at the position the string opened, rather than
-swallowing the rest of the file.
+An **unterminated** string — a missing closing quote, or a `{` interpolation never closed — is reported as `Unterminated string literal` at the position the string opened, rather than swallowing the rest of the file.
 
 ### String indexing and length
 
@@ -133,14 +121,11 @@ private side: Team = Team.red;         # the literal "R"
 private turns: num = math.pi * 2;      # 3.141592653589793 * 2
 ```
 
-`range()` in a `for` header is folded into the loop counter, with constant folding on
-literal `start` / `stop` / `step`. It is never built as a list. Outside a `for` header it
-stops the build.
+`range()` in a `for` header is folded into the loop counter, with constant folding on literal `start` / `stop` / `step`. It is never built as a list. Outside a `for` header it stops the build.
 
 ## Precedence
 
-Katnip uses a Pratt parser with a binding-power table. Precedence follows the usual
-arithmetic-then-comparison-then-logic order:
+Katnip uses a Pratt parser with a binding-power table. Precedence follows the usual arithmetic-then-comparison-then-logic order:
 
 ```
 unary  -  !
@@ -152,11 +137,9 @@ unary  -  !
 ||  !|
 ```
 
-Every binary operator is **left-associative**, so `10 - 3 - 2` is `(10 - 3) - 2`. The one
-exception is `**`, which binds to the right.
+Every binary operator is **left-associative**, so `10 - 3 - 2` is `(10 - 3) - 2`. The one exception is `**`, which binds to the right.
 
-When in doubt, parenthesise. It costs nothing in the output — the block tree is the same
-either way.
+When in doubt, parenthesise. It costs nothing in the output — the block tree is the same either way.
 
 ## Powers
 
@@ -165,8 +148,7 @@ private x: num = base ** 2;
 x **= 3;
 ```
 
-Scratch has no power block, so what `**` becomes depends on the exponent. It is right-associative,
-so `2 ** 3 ** 2` is `512`.
+Scratch has no power block, so what `**` becomes depends on the exponent. It is right-associative, so `2 ** 3 ** 2` is `512`.
 
 | You write | You get |
 | --- | --- |
@@ -176,5 +158,4 @@ so `2 ** 3 ** 2` is `512`.
 | `x ** 0.5` | the `sqrt` block |
 | anything else | a call to [`math.pow`](/stdlib/math-console/#mathpow-) |
 
-When multiplying, a base that is more than a plain variable is computed once into a temporary
-variable first, so `math.random(1, 6) ** 2` squares a single roll.
+When multiplying, a base that is more than a plain variable is computed once into a temporary variable first, so `math.random(1, 6) ** 2` squares a single roll.

@@ -23,9 +23,7 @@ if (sensing.touchingColor("#ff8800")) { ... }
 private d: num = sensing.distanceTo("_mouse_");
 ```
 
-Target strings: `"_edge_"`, `"_mouse_"`, or a sprite's name. These menus also list sprite
-names, so both parameters keep an `| str` arm and take a computed name. Colours are hex
-strings.
+Target strings: `"_edge_"`, `"_mouse_"`, or a sprite's name. These menus also list sprite names, so both parameters keep an `| str` arm and take a computed name. Colours are hex strings.
 
 ## Mouse and keyboard
 
@@ -43,9 +41,7 @@ if (sensing.keyPressed(Key.UP_ARROW) && sensing.mouseDown()) {
 if (sensing.keyPressed("a")) { ... }         # letter keys, as a literal
 ```
 
-`key` is a bare `Key` — the keyboard menu is a closed set, so a literal is checked against
-it. `sensing.keyPressed("q")` is fine; `sensing.keyPressed("ctrl")` is an error listing
-every key.
+`key` is a bare `Key` — the keyboard menu is a closed set, so a literal is checked against it. `sensing.keyPressed("q")` is fine; `sensing.keyPressed("ctrl")` is an error listing every key.
 
 ## Asking
 
@@ -87,17 +83,14 @@ while (sensing.timer() < 10) {
 sensing.getProperty(property: str, target: ObjectTarget | str) -> any   ✅
 ```
 
-Scratch's `() of ()` block. Target is `"_stage_"` or a sprite name; property is the
-dropdown's text.
+Scratch's `() of ()` block. Target is `"_stage_"` or a sprite name; property is the dropdown's text.
 
 ```katnip
 private x: num = sensing.getProperty("x position", "Cat");
 private bg: any = sensing.getProperty("backdrop #", "_stage_");
 ```
 
-Common properties: `"x position"`, `"y position"`, `"direction"`, `"costume #"`,
-`"costume name"`, `"size"`, `"volume"`, `"backdrop #"`, `"backdrop name"`, or a variable's
-name.
+Common properties: `"x position"`, `"y position"`, `"direction"`, `"costume #"`, `"costume name"`, `"size"`, `"volume"`, `"backdrop #"`, `"backdrop name"`, or a variable's name.
 
 This is currently the only way to read a sprite's x/y — see [motion](/stdlib/motion/#not-available).
 
@@ -121,9 +114,7 @@ if (sensing.turboWarp(sensing.TurboWarpCheck.RUNNING)) { ... }    # running in T
 if (sensing.turboWarp("is compiled?")) { ... }                     # and compiled
 ```
 
-This uses TurboWarp's own detection trick: a boolean argument reporter named `is TurboWarp?` or
-`is compiled?`, used outside any custom block. TurboWarp reads it as true. Vanilla Scratch reads
-both as false.
+This uses TurboWarp's own detection trick: a boolean argument reporter named `is TurboWarp?` or `is compiled?`, used outside any custom block. TurboWarp reads it as true. Vanilla Scratch reads both as false.
 
 ```katnip
 private year: num  = sensing.current(sensing.TimeUnit.YEAR);
@@ -143,8 +134,7 @@ sensing.setDragMode("not draggable");             # identical
 
 ## Full enum reference
 
-Reference a member through the namespace (`sensing.DragMode.DRAGGABLE`), or pass the value
-as a literal.
+Reference a member through the namespace (`sensing.DragMode.DRAGGABLE`), or pass the value as a literal.
 
 | Enum | Members |
 | --- | --- |
@@ -155,6 +145,5 @@ as a literal.
 | `sensing.TimeUnit` | `YEAR`, `MONTH`, `DATE`, `DAY_OF_WEEK` = `"DAYOFWEEK"`, `HOUR`, `MINUTE`, `SECOND` |
 
 :::note
-`TimeUnit` members other than `DAY_OF_WEEK` have no explicit value, so they fold to the
-bare member name — the literal form is `"YEAR"`, uppercase, not `"year"`.
+`TimeUnit` members other than `DAY_OF_WEEK` have no explicit value, so they fold to the bare member name — the literal form is `"YEAR"`, uppercase, not `"year"`.
 :::
