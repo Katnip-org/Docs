@@ -174,7 +174,8 @@ expects. The qualification rule above applies to enums you declare yourself.
 
 ## Structs
 
-A struct is a nominal record type with named, scalar fields.
+A struct is a nominal record type with named fields. A field holds a scalar or a list of
+scalars.
 
 ```katnip
 struct Point { x: num, y: num }
@@ -228,17 +229,25 @@ These list methods work on a struct list:
 
 ```katnip
 ps.add(Point(x = 9, y = 9));
+ps.insert(Point(x = 0, y = 0), 1);       # writes one index in every column
+private gone: Point = ps.remove(1);      # deletes one index from every column
+looks.say(f"{ps.remove(1).x}");          # or read one field of the removed struct
 ps.length();
 ps.clear();
 ps.show();
 ps.hide();
 ```
 
-A `for` loop over a struct list gives you one element at a time:
+A `for` loop over a struct list gives you one element at a time, and `enumerate()` adds the
+index. `zip()` over a struct list still stops the build:
 
 ```katnip
 for (p, ps) {
     looks.say(f"{p.x}, {p.y}");
+}
+
+for ((i, p), enumerate(ps)) {
+    looks.say(f"{i}: {p.x}");
 }
 ```
 
@@ -256,9 +265,33 @@ private moved: Point = shift(p, 5);
 
 A struct parameter is read-only, like every parameter: `p.x = 1` inside `shift` is an error.
 
+### List fields
+
+A field can be a list of scalars. It works like any other list:
+
+```katnip
+struct Buffer { len: num = 0, data: list<str> = [""] * 3 }
+
+public buf: Buffer = Buffer();
+
+buf.data.add("a");
+buf.data[1] = "b";
+buf.len = buf.data.length();
+for (s, buf.data) { ... }
+```
+
+A struct with a list field has limits:
+
+* it can't be stored in a list (`list<Buffer>`)
+* it can't be copied, passed, returned or reassigned as a whole: `q = buf`, `f(buf)` and
+  `buf = Buffer(...)` are errors
+* a top-level one has to be initialized from a literal
+* the list field can't be replaced as a whole (`buf.data = buf.data[1:2]`)
+
 ### Rules
 
-* Fields must be **scalar** (`num`, `str`, `bool`, or an enum). `list<num>` as a field is rejected.
+* Fields must be **scalar** (`num`, `str`, `bool`, or an enum) or a **list of scalars**.
+  `list<list<num>>` and `dict` fields are rejected.
 * Duplicate field names are rejected.
 * A field default must match the field's type.
 * Missing required fields and unknown fields are reported at construction.
@@ -270,6 +303,7 @@ Scratch has no records, so each field gets its own column:
 | Katnip | In the `.sb3` |
 | --- | --- |
 | `p: Point` | one variable per field: `p_x`, `p_y` |
+| `b: Buffer` with `data: list<str>` | a list for that field: `b_data` |
 | `ps: list<Point>` | one list per field, kept in step: `ps_x`, `ps_y` |
 | `a: Point` parameter | one input per field: `a_x`, `a_y` |
 | `-> Point` return | one return slot per field |
@@ -278,7 +312,6 @@ That is why the variable names you see in the Scratch editor end in `_x` and `_y
 
 :::caution
 A struct has no single value, so it can only be used through its fields. `looks.say(p)`,
-`f"{p}"`, `p == q`, and `list.contains`, `indexOf`, `remove` or `merge` on a struct list are
-not supported. Compare or print the fields instead. See
+`f"{p}"`, `p == q`, and `contains`, `indexOf` or `merge` on a struct list are not supported. Compare or print the fields instead. See
 [Known gaps](/reference/known-gaps/#struct-limits).
 :::

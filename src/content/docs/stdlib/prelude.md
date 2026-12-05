@@ -46,8 +46,15 @@ Used by `events.onKey` and `sensing.keyPressed`.
 | `Key.UP_ARROW` | `"up arrow"` |
 | `Key.DOWN_ARROW` | `"down arrow"` |
 | `Key.ANY` | `"any"` |
+| `Key.ENTER` | `"enter"` |
 | `Key.NUM_0` … `Key.NUM_9` | `"0"` … `"9"` |
 | `Key.a` … `Key.z` | `"a"` … `"z"` |
+| `Key.PLUS`, `Key.MINUS`, `Key.COMMA`, `Key.SLASH`, … | `"+"`, `"-"`, `","`, `"/"`, … (every printable symbol) |
+| `Key.SHIFT`, `Key.CONTROL`, `Key.ESCAPE`, `Key.BACKSPACE`, `Key.DELETE`, `Key.HOME`, `Key.END`, `Key.PAGE_UP`, `Key.PAGE_DOWN`, `Key.INSERT`, `Key.CAPS_LOCK`, `Key.SCROLL_LOCK` | `"shift"`, `"control"`, … |
+
+Scratch can detect `"enter"` and any single character, not just the keys in its menu. The
+named keys in the last row only work in TurboWarp. Vanilla Scratch never reports them as
+pressed.
 
 The letter members have no explicit value. Because `Key` is a stdlib enum, they fold to the
 bare member name — `Key.a` is `"a"`, which is exactly what the Scratch field wants — so
@@ -61,8 +68,7 @@ sensing.keyPressed("up arrow");         # identical
 ```
 
 :::caution
-`Key` is the whole keyboard menu, so a literal is checked against it. `"ctrl"` or `"A"` is
-an error listing every key. Both parameters are a bare `Key` — a computed string is not
+A literal is checked against `Key`. `"ctrl"` or `"A"` is an error listing every key. Both parameters are a bare `Key` — a computed string is not
 accepted; see [Known gaps](/reference/known-gaps/#no-cast-to-an-enum).
 :::
 
@@ -140,11 +146,12 @@ for (i, names.length()) {
 Num(value: any)  -> num        ✅
 Str(value: any)  -> str        ✅
 Bool(value: any) -> bool       ✅
+List(value: any) -> list<any>  ✅
+Var(value: any)  -> any        ✅
 typeof(value: any) -> str      ⛔
 ```
 
-The three casts are `@lower = "builds"` procedures whose body is the value itself, so they
-**inline the value unchanged** and cost nothing in the output:
+`Num` and `Str` **inline the value unchanged** and cost nothing in the output:
 
 ```katnip
 private answer: str = sensing.answer();
@@ -155,12 +162,23 @@ That makes them **type-checker assertions, not runtime conversions.** Scratch co
 runtime anyway; `Num("abc")` does not become `0`, it stays `"abc"` in the block tree. Use a
 cast to tell the checker you know what a value is, not to change it.
 
-For `num` → `str`, an interpolated string also works and lowers to a real `join`:
+`Bool(x)` is the same in most places. In a boolean slot, though, it puts `x` in as-is, without
+the `= "true"` comparison Katnip would otherwise wrap it in, so Scratch applies its own
+truthiness.
+
+`List(v)` lets a plain value fill a list slot, and `Var(l)` lets a list fill a value slot. The
+generated block reads the other kind directly by its ID, which the Scratch VM allows:
+
+```katnip
+for (x, List(v)) { ... }     # walk a variable as if it were a list
+looks.say(Var(scores));      # read a list as a plain variable
+```
+
+For `num` → `str` in the output, an interpolated string lowers to a real `join`:
 
 ```katnip
 private s: str = f"{count}";
 ```
 
 `typeof` still resolves to a `katnip_*` opcode with no codegen metadata and throws
-`no slot metadata` at build time. `List()` was removed from the prelude — there is no list
-cast, and none is needed, since a `list<T>` annotation is checked on the declaration.
+`no slot metadata` at build time.

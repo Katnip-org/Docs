@@ -44,14 +44,13 @@ An empty body plus `@opcode` says "this procedure *is* that Scratch block". The 
 written this way, as `.knip` files rather than compiler special-cases, so you can do it too:
 
 ```katnip
-proc x(@opcode = "motion_xposition") -> num {}
-proc y(@opcode = "motion_yposition") -> num {}
+proc glue(@opcode = "operator_join", a: str, b: str) -> str {}
 
-private atX: num = x();
+private name: str = glue("Kat", "nip");
 ```
 
-Check the stdlib first. `math.random`, `math.round`, `math.sqrt` and the trig functions are
-already there. See [math](/stdlib/math-console/#math).
+Check the stdlib first. `motion.x`, `math.random`, `math.round`, `math.sqrt` and the trig
+functions are already there. See [motion](/stdlib/motion/) and [math](/stdlib/math-console/#math).
 
 This works for any opcode codegen has slot metadata for; unknown ones fail the build rather
 than emitting a broken project. See [Decorators](/language/decorators/#opcode).
@@ -81,9 +80,9 @@ not build**. Do not copy from them.
 ambitious. The short version:
 
 * a struct works through its fields; a whole struct can't be printed or compared
-* `console.*`, `typeof`, `list.merge`, and `dict.contains` fail the build
+* `console.log`, `console.warn`, `console.error` and `typeof` fail the build
 * `zip`/`enumerate` work in a `for` header, but fail the build used as a plain value
-* imports build: procedures and literal values cross, module variables do not
+* imports build, and a module can own state, but a struct type does not cross
 * an enum slot takes a member or a matching literal, but never a computed value
 
 [Feature status](/reference/feature-status/) has the full per-feature table if you want the

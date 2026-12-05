@@ -326,8 +326,8 @@ A naming collision to know about: a `sprite` and an `enum` share one namespace. 
 * Show the caught total with `showVariable(caught)`.
 * Make some treats bad — catching one costs a life. `kind` already distinguishes them.
 * Speed the spawner up over time: replace the fixed `wait(0.8)` with a global that shrinks.
-* Add a high-score list, sorted. You will need to write your own sort, walking indices —
-  `list.remove` is not lowered yet, so build a new list rather than mutating one.
+* Add a high-score list, sorted. You will need to write your own sort, walking indices, and
+  `insert` puts a new score in the right place.
 
 ## Next
 

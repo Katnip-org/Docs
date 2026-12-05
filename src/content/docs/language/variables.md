@@ -71,6 +71,42 @@ sprite Dog {
 }
 ```
 
+## Scratch names
+
+`as "..."` gives a variable the name Scratch shows and looks it up by, when that name isn't a
+valid Katnip identifier. You still write the Katnip name in code:
+
+```katnip
+public highScore as "High Score": num = 0;
+
+sprite Cat {
+    private lives as "lives left": num = 9;
+}
+```
+
+Use it when something finds the variable by its Scratch name, such as a monitor, or
+`sensing.getProperty("lives left", "Cat")` from another sprite. A variable with a Scratch name is
+never folded away. Sprites and costumes take `as "..."` too; see
+[Sprites and events](/language/sprites-and-events/#scratch-names).
+
+## Cloud variables
+
+`cloud` makes a Scratch cloud variable, which is synced to everyone viewing the project:
+
+```katnip
+public cloud highScore: num = 0;
+```
+
+* It must be a stage variable, because Scratch only syncs those: `public`, or `private` at
+  the top level. A `private cloud` inside a sprite is an error.
+* It must hold `num` or `any`, because Scratch's cloud only stores numbers.
+* Scratch shows it with the `☁ ` prefix (`☁ highScore`). Don't write the prefix in an
+  `as "..."` name; write `cloud` instead.
+* It is never folded away, even in an imported module, since the server can change it.
+* Scratch allows 10 per project, so an 11th is a warning.
+
+`cloud` is only a modifier when a name follows it, so a variable can still be called `cloud`.
+
 ## A variable declared inside a procedure is not a local
 
 A variable declared inside a procedure is the closest thing Katnip has to a local
@@ -103,6 +139,9 @@ parameters and returns over a proc-local variable in any procedure that might re
 score = 10;
 score += 5;      # also -=  *=  /=  %=
 ```
+
+A compound assignment is typed like the long form, so `label += "!"` on a `str` joins the text,
+the same as `label = label + "!"`.
 
 Compound assignment works through a list or dict index too:
 

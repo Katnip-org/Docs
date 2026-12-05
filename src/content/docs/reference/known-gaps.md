@@ -14,7 +14,7 @@ and you will not be surprised later.
 
 | Mode | What you see | Examples |
 | --- | --- | --- |
-| 🔴 **Build error** | `check` passes, `build` fails loudly | `console.*`, `typeof`, `dict.contains`, `list.merge`, top-level statements |
+| 🔴 **Build error** | `check` passes, `build` fails loudly | `console.log`, `typeof`, top-level statements |
 | 🔴 **Check error** | `check` refuses it, with a message | a computed value in an enum slot |
 
 A construct the compiler cannot lower stops the build with a message, rather than producing a
@@ -23,6 +23,71 @@ project that runs and gives a wrong answer.
 ---
 
 ## Recently closed
+
+### List returns and whole-list copies
+
+A procedure can return a `list<T>`, and `a = b;` or `private c: list<num> = b;` copies a list.
+See [Returning a list](/language/procedures/#returning-a-list) and
+[Copying a whole list](/language/collections/#copying-a-whole-list).
+
+```katnip
+proc pair(n: num) -> list<num> { return [n, n * 10]; }
+a = pair(1);
+b = a;
+```
+
+### Sprites in other files
+
+`import "./cat.knip" as *;` or `import Cat from "./pets.knip";` adds the file's sprites to the
+build, so a project can be one file per sprite. See
+[Unprefixed imports](/language/modules/#unprefixed-imports).
+
+### Cloud variables and Scratch names
+
+`public cloud score: num = 0;` declares a cloud variable, and `as "..."` keeps a Scratch name
+that isn't an identifier, on variables, sprites, costumes and sounds. See
+[Variables](/language/variables/#cloud-variables).
+
+### List fields in structs
+
+`struct Buffer { len: num, data: list<str> }` works. See
+[List fields](/language/enums-and-structs/#list-fields).
+
+### Methods on your own types
+
+A user procedure whose first parameter is `self` is a method on any type, including `num`,
+`str` and your own structs. See [Methods](/language/procedures/#methods).
+
+### `list.remove`, `merge` and the dict methods
+
+`list.remove`, `list.insert`, `list.merge`, `console.input` and all five dict methods build. See
+[list and dict](/stdlib/collections/).
+
+```katnip
+private gone: num = scores.remove(1);
+scores.merge(other);
+if (stock.contains("apple")) { stock.merge(more); }
+private name: str = console.input("Name?");
+```
+
+### List and dict parameters
+
+A procedure can take a list or dict, and writes reach the caller's list. See
+[Passing a list to a procedure](/language/collections/#passing-a-list-to-a-procedure).
+
+### Module state
+
+A module owns its variables, lists, dicts and structs, and an importer can read and write the
+public ones. See [Modules and imports](/language/modules/#what-crosses-a-file-boundary).
+
+### `sound`, `motion.x` and `motion.y`
+
+There is a [`sound`](/stdlib/sound/) namespace, and [`motion.x()`, `motion.y()` and
+`motion.getPosition()`](/stdlib/motion/#reading-position) read the sprite's position.
+
+### Decimal literals
+
+A whole number written with a point keeps it, so `math.random(0.0, 1.0)` stays fractional.
 
 ### `**`, slices and tuple patterns
 
@@ -58,8 +123,9 @@ compile time. See
 
 ### Decompiling
 
-`katnip decompile game.sb3` writes `.knip` source. Costumes and sounds are not recovered; see
-[the CLI page](/toolchain/cli/#decompile) for the limits.
+`katnip decompile game.sb3` writes a `.kpkg` with the source, costumes and sounds, and
+`--split` gives one file per sprite. See [the CLI page](/toolchain/cli/#decompile) for the
+limits.
 
 ### `math.random`, `math.round` and `math.mod`
 
@@ -112,8 +178,7 @@ sprite Cat {
 }
 ```
 
-Aliases (`import "./lib.knip" as geo;`) build too. The one thing that does not cross is
-mutable module state — see [Imported variables do not cross](#imported-variables-do-not-cross).
+Aliases (`import "./lib.knip" as geo;`) build too.
 
 ### Casts build now
 
@@ -129,7 +194,9 @@ They are **type-checker assertions, not runtime conversions** — Scratch coerce
 anyway, so `Num("abc")` does not become `0`, it stays `"abc"` in the block tree. Use them to
 satisfy the checker where you know better than it does.
 
-`List()` was removed from the prelude, and `typeof()` still has no codegen.
+`List()` and `Var()` let a variable fill a list slot and the other way round. `Bool(x)` in a
+boolean slot puts `x` in as-is. `typeof()` still has no codegen. See
+[Casts](/stdlib/prelude/#casts).
 
 ### Lists and dicts declared inside a script or procedure
 
@@ -154,8 +221,32 @@ events.onFlag() {
 
 ### `zip()` as a value
 
-🔴 Used as a value, `range()`, `zip()`, `enumerate()`, `dict.keys()` and `dict.values()` all stop
-the build. Use them in a `for` header instead, or walk a dict with `for ((k, v), stock)`.
+🔴 Used as a value, `range()`, `zip()` and `enumerate()` all stop the build. Use them in a `for`
+header instead.
+
+---
+
+### Passing, returning and copying lists and dicts
+
+🔴 A literal can't be passed to a list or dict parameter, or to `merge`. Declare it first. A
+generated copy of a procedure with list parameters also drops `@proccode`.
+
+🔴 A procedure can't return a dict or a list of structs, and a recursive one can't return a
+list. A whole dict can't be replaced, and `a + b` on two lists stops the build; use `merge`.
+
+---
+
+### Dict keys ignore case
+
+🟡 `stock["APPLE"]` and `stock["apple"]` are the same entry, because Scratch's list lookups are
+case-insensitive. `keys()` and `values()` are read-only, so store one in a list to change a copy.
+
+---
+
+### Module limits
+
+🔴 Two structs with one name but different fields are an error across files. Rename one. A
+file that declares sprites has to be imported with `as *` or a name list.
 
 ---
 
@@ -167,13 +258,17 @@ through its fields.
 These fail the build:
 
 * a whole struct inside an interpolated string: `f"{p}"`
-* `contains`, `indexOf`, `remove` and `merge` on a `list<Struct>`
+* `contains`, `indexOf` and `merge` on a `list<Struct>`
+* `zip()` over a `list<Struct>`
 
 These are check errors:
 
 * passing a whole struct where a scalar is expected: `looks.say(p)`
 * comparing structs: `p == q`
 * constructing a struct declared in an imported module: `geo.Point(x = 1, y = 2)`
+
+A struct with a [list field](/language/enums-and-structs/#list-fields) also can't be stored
+in a list, or copied, passed or returned as a whole.
 
 **Instead:** work field by field.
 
@@ -209,60 +304,11 @@ These fail loudly with a message, so there is nothing to hunt for.
 | Blocked | Instead |
 | --- | --- |
 | `console.log` / `warn` / `error` | `looks.say(...)`, or a log list |
-| `console.input` | `sensing.ask` + `sensing.answer` |
 | `typeof()` | — |
 | `zip()`, `enumerate()` **as a value** | use them in a `for` header, where both fold into the loop counter |
-| `dict.contains`, `length`, `merge` | keep a parallel key list |
-| `list.merge` | `for (x, other) { self.add(x); }` |
-| `motion.getPosition` | bind `motion_xposition` / `motion_yposition` yourself |
 
 `Num()`, `Str()` and `Bool()` used to be on this list. They are not any more — see
-[Casts build now](#casts-build-now). `List()` was removed from the prelude rather than
-fixed; there is no list cast.
-
----
-
-### Dict methods are not lowered yet
-
-🔴 `contains`, `length` and `merge` are waiting on codegen, and so are `keys` and `values`, with
-they stop the build the same way when assigned to a list.
-
-Everything that is syntax rather than a method already works: dict literals, `d[key]`
-reads, `d[key] = v` writes, compound assignment, and `for ((k, v), d)` iteration.
-
-**Instead**, keep a key list alongside:
-
-```katnip
-public stock: dict<str, num> = {};
-public stockKeys: list<str> = [];
-
-proc put(key: str, value: num) -> void {
-    if (!stockKeys.contains(key)) { stockKeys.add(key); }
-    stock[key] = value;
-}
-```
-
----
-
-### `@lower = "yields"` procs are not lowered
-
-🔴 A `yields` procedure both performs an action and produces a value. The IR has no
-lowering for that shape yet, so the build stops with `@lower = "yields" procs are not lowered
-yet`. Two stdlib procedures are affected: `list.remove` and `console.input`.
-
-**Instead:** for `console.input`, use `sensing.ask` + `sensing.answer`. For `list.remove`,
-rebuild the list:
-
-```katnip
-proc removeValue(target: num) -> void {
-    keep.clear();
-    for (s, scores) {
-        if (!(s == target)) { keep.add(s); }
-    }
-    scores.clear();
-    for (k, keep) { scores.add(k); }
-}
-```
+[Casts build now](#casts-build-now).
 
 ---
 
@@ -278,36 +324,6 @@ str.contains(name, "at");    # 🔴 "undeclared variable 'str'"
 ```
 
 Codegen treats the namespace as a variable name. Use the method form.
-
----
-
-### Imported variables do not cross
-
-🔴 Imported *procedures* and *values with a literal initializer* build (see
-[Imports build now](#imports-build-now)), with the value copied in at compile time. Imported
-**mutable state** does not cross:
-
-```katnip
-# lib.knip
-public counter: num = 0;
-public shared: list<num> = [1, 2];
-public proc bump() -> void { counter += 1; }
-```
-
-```katnip
-import "./lib.knip";
-
-lib.shared[1];      # 🔴 check: "only members with a literal initializer are supported"
-lib.SIDES = 4;      # 🔴 build: "a value from an imported module is read-only"
-lib.bump();         # 🔴 build: "undeclared variable 'counter'"
-```
-
-An imported procedure may take parameters and return a value, but it cannot touch a
-variable or list declared in its own module. The error above appears for any file importing
-`lib`, even one that never calls `bump`.
-
-**Instead:** keep shared state in the entry file and pass it through parameters and return
-values.
 
 ---
 
@@ -344,11 +360,12 @@ or not.
 
 ---
 
-### Lists and dicts cannot be returned
+### Dicts cannot be returned
 
-🔴 Rejected at `check` time, because the frame width is not statically known.
+🔴 `-> dict<K, V>` and `-> list<Struct>` are rejected at `check` time. A plain `list<T>`
+return works.
 
-**Instead:** mutate a global list.
+**Instead:** mutate a global dict.
 
 ---
 
@@ -380,7 +397,7 @@ The `ignored` forms (`#!` and `#[ ]#`) do work, in that they are dropped at the 
 | User-defined generics | Typevars are a stdlib facility |
 | `math.min` / `math.max` | Write them with an `if` |
 | Optional `-> void` | A procedure must declare its return type, even `void` |
-| Language server, formatter, source maps | Later |
+| Language server, formatter, source maps | Later; the VS Code extension already has hover and member completion |
 | `check` on `costume` and `sound` files | The CLI's `check` does not read them; `build` and the editor do |
 | `lower` on projects with assets or data | The CLI's `lower` reports them as missing |
 

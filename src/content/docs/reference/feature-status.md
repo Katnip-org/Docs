@@ -11,8 +11,8 @@ Status of every language and toolchain feature, tracked against the compiler pip
 | 🟡 | Partial; implemented at some stages, named per row |
 | 🔴 | Not implemented, or implemented only far enough to type-check |
 
-Last verified against `main` (compiler `0.1.25`, VS Code extension `0.1.25`) with a green
-`node --test` run of 298 cases, 295 passing and 3 `todo` cases pinning the gaps below, and a clean `katnip build` of `examples/all.knip`,
+Last verified against `main` (compiler `0.1.31`, VS Code extension `0.1.31`) with a green
+`node --test` run of 398 cases, 396 passing and 2 `todo` cases pinning the gaps below, and a clean `katnip build` of `examples/all.knip`,
 `examples/assets.knip` and `examples/codegen.knip`.
 
 :::note
@@ -59,7 +59,8 @@ write instead" version, see [Known gaps](/reference/known-gaps/).
   declarations with an initializer. Mixed list and dict literals infer a union.
 * 🟢 **Generic stdlib typevars** — `T`, `K`, `V` bind from receivers and arguments, so
   `zip`/`enumerate`/`list.contains` return concrete types.
-* 🟢 **Structs** — nominal record types, lowered to one column per field.
+* 🟢 **Structs** — nominal record types, lowered to one column per field. A field can be a
+  scalar or a list of scalars.
 
 ## Declarations
 
@@ -72,6 +73,10 @@ write instead" version, see [Known gaps](/reference/known-gaps/).
     cannot represent the collision.
   * 🟢 A variable declared inside a proc becomes a mangled global; scope-less by design, so
     recursion still clobbers it.
+  * 🟢 `as "name"` — a Scratch name that isn't an identifier, on variables, sprites, costumes
+    and sounds. A Scratch-named variable never folds.
+  * 🟢 `public cloud x: num` — a Scratch cloud variable: stage only, `num` or `any` only,
+    emitted with the `☁ ` prefix, never folded; an 11th warns.
 * 🟢 **Procedures** — `proc name(params) -> Type { ... }`, with bodies lowered into
   `procedures_definition` blocks.
   * 🟢 Overloading by parameter list; dispatch resolved by argument types. Two overloads
@@ -79,11 +84,15 @@ write instead" version, see [Known gaps](/reference/known-gaps/).
   * 🟢 Parameters are read-only; assigning to one (or to a struct parameter's field) is an
     error.
   * 🟢 Default parameter values.
+  * 🟢 List and dict parameters; Scratch can't pass a list, so the compiler generates one copy of the
+    proc per sprite and set of lists, and writes reach the caller's list. A slice is passed as a hidden
+    list, and `keys()`/`values()` as a copy. A literal can't be passed, and a copy drops `@proccode`.
   * 🟢 Named arguments — `motion.goTo(y = 0, x = 0)` routes by name, not position.
   * 🟢 Methods — a first parameter named `self` makes the proc callable as
-    `receiver.method()`.
+    `receiver.method()`, on any receiver type: `num`, `str`, `bool`, lists, dicts and structs.
   * 🟢 Warp — on by default for user procs, `@warp` decorator overrides.
-* 🟢 **Sprites** — `sprite Name { ... }` holding members, procs, and event handlers.
+* 🟢 **Sprites** — `sprite Name { ... }` holding members, procs, and event handlers. Two
+  sprites with one name are an error.
 * 🟢 **Enums** — implicit members fold to the qualified `"Enum.member"`, explicit values are
   kept verbatim for sb3 fields and menus. A coerced literal folds to the identical value,
   so it takes the same lowering path as the member reference.
@@ -105,7 +114,8 @@ write instead" version, see [Known gaps](/reference/known-gaps/).
 * 🟢 **`do { } while ( )`** — lowered by emitting the body once ahead of the loop, so it
   always runs at least once; note the body is duplicated in the output.
 * 🟢 **`for` over a counter** — `for (i, 4)` lowers to `control_for_each`.
-* 🟢 **`for` over a list** — binds each element by index.
+* 🟢 **`for` over a list** — binds each element by index. Scratch re-reads the count every iteration,
+  so adding to the list inside its own loop extends the loop.
 * 🟢 **`for` over a string** — binds each letter through `operator_letter_of`.
 * 🟢 **`for` over a dict** — `for ((key, value), d)` walks the keys and values columns
   together.
@@ -129,11 +139,14 @@ write instead" version, see [Known gaps](/reference/known-gaps/).
   top level.
 * 🟢 **Statement placement errors** — handlers, imports, and switch placement are checked,
   and a statement outside a handler stops the build.
-* 🟢 **`forever`** — lowers to `control_forever`.
+* 🟢 **`forever`** — lowers to `control_forever`. Statements after it, or after `clone.delete()`, warn that
+  they never run.
 * 🟢 **`repeat`** — lowers to `control_repeat`; the count must be a `num`.
 
 ## Expressions and operators
 
+* 🟢 **Decimal literals** — a whole number written with a point keeps it, so
+  `math.random(0.0, 1.0)` stays fractional in Scratch, where `math.random(0, 1)` picks 0 or 1.
 * 🟢 **Arithmetic** — `+`, `-`, `*`, `/`, `%`, and unary `-`.
 * 🟢 **Comparison** — `==`, `!=`, `<`, `>`.
 * 🟢 **Logic** — `&&`, `||`, and unary `!`, all requiring `bool` operands.
@@ -143,10 +156,10 @@ write instead" version, see [Known gaps](/reference/known-gaps/).
 * 🟢 **Boolean shape coercion** — round reporters entering a hexagonal slot are wrapped
   automatically, and literals become a comparison.
 * 🟢 **Compound assignment** — `+=`, `-=`, `*=`, `/=`, `%=`, including through a list or
-  dict index.
+  dict index. Typed like the expanded form, so `+=` on a `str` joins.
 * 🟢 **String concatenation** — `+` on strings lowers to `operator_join`.
 * 🟢 **Interpolated strings** — `f"{name} scored {score}"` folds to a right-nested
-  `operator_join` chain.
+  `operator_join` chain. A single hole still joins with `""`, so the result is always a string.
 * 🟢 **Enum member access** — folded to a compile-time constant.
 * 🟢 **Namespace constants** — `math.pi` folds to its literal.
 * 🟢 **Power** — `**` and `**=` fold literals, and write out exponents 0 to 3 and 0.5 as plain
@@ -172,7 +185,12 @@ write instead" version, see [Known gaps](/reference/known-gaps/).
 * 🟢 **Slices** — `s[1:5:2]` on a `str` or `list`, 1-based and stop-inclusive. A literal string
   slice of up to 8 letters becomes `letter of` and `join` blocks. List slices can
   initialize or replace a list, be walked by `for`, or take a method call.
-* 🔴 **Whole-list values** — `a = b`, `private c = a` and `a + b` stop the build.
+* 🟢 **Whole-list copies** — `a = b` and `private c: list<num> = b` copy the list.
+  * 🔴 `a + b` on lists, and replacing a whole dict, stop the build.
+* 🟢 **List repetition** — `[""] * 400` with a literal count folds into the baked list, struct
+  lists included. A computed count stops the build.
+* 🟢 **Whole list as a value** — reading a list where a value is expected emits Scratch's list
+  reporter, which joins the items.
 
 ## Procedures and the return ABI
 
@@ -190,10 +208,13 @@ write instead" version, see [Known gaps](/reference/known-gaps/).
   return strategies.
 * 🔴 **Tuple values** — storing a tuple in a variable or list, or reading one without a pattern,
   stops the build.
-* 🔴 **List and dict returns** — explicitly rejected by the analyzer, since the frame width
-  is not statically known.
-* 🔴 **`@lower = "yields"` procs** — declared in the stdlib (`list.remove`,
-  `console.input`) but the IR has no lowering for them.
+* 🟢 **List returns** — `-> list<T>`; each stored result is a copy, and two calls in one
+  statement don't clobber each other.
+  * 🔴 Dict returns, `list<Struct>` returns, and list returns from a proc in a call cycle (or
+    `@ret = "vstack"`) are rejected.
+* 🟢 **`@lower = "yields"` procs** — run a command block, then report through a staged variable:
+  `list.remove` reads the item before deleting it, and `console.input` asks, then reads the answer.
+  A discarded result emits only the command.
 
 ## Decorators
 
@@ -201,20 +222,27 @@ write instead" version, see [Known gaps](/reference/known-gaps/).
 * 🟢 `@hat` — marks a proc usable only as an event handler; misuse is reported in both
   directions.
 * 🟢 `@warp` — runs the proc without screen refresh.
-* 🟢 `@lower` — one of `reporter`, `command`, `userproc`, `builds`; `yields` is accepted but
-  unlowered.
+* 🟢 `@lower` — one of `reporter`, `command`, `userproc`, `builds`, `yields`. `yields` lowers per
+  opcode; any other opcode is a build error.
 * 🟢 `@proccode` — sets a user proc's Scratch custom-block label. One `%name` (or bare
   `%s`/`%n`/`%b`) placeholder per parameter, in declaration order; the declared parameter
   type picks the final spec. Checked — a wrong count or a reordered placeholder is an error.
 * 🟢 `@operator` — binds a `builds` proc to a binary operator, so the IR routes that operator
   through it.
 * 🟢 `@ret` — picks the return strategy.
-* 🔴 `@doc`, `@constants` — parse, and nothing reads them.
+* 🟢 `@shadow` — makes the definition block a shadow, hiding it in the editor.
+* 🟢 Unknown decorators (including the old `@doc` and `@constants`) are ignored with a warning.
 
 ## Modules
 
 * 🟢 **Import resolution** — `import "./thing.knip";` and `import "../lib/thing.knip" as
   alias;`.
+* 🟢 **Glob imports** — `import "./x.knip" as *;` binds public names unprefixed and adds the
+  file's sprites and their assets to the build. Public variables are plain stage variables,
+  privates keep the file prefix. Clashes, one public variable in two globbed files, and two
+  sprites with one name are errors.
+* 🟢 **Named imports** — `import f, Cat from "./x.knip";` brings in only those public names or
+  sprites, unprefixed.
 * 🟢 **Import graph walking** — each file read and parsed once; unresolvable paths and
   cycles are reported against the importing file.
 * 🟢 **Host-supplied resolvers** — the CLI uses the filesystem, the editor uses open
@@ -223,23 +251,31 @@ write instead" version, see [Known gaps](/reference/known-gaps/).
   ones cross, and imports are never re-exported.
 * 🟢 **Lowering imported code** — an imported proc is lowered into every target that calls
   it, transitively, and an imported value with a literal initializer folds at the use site.
-* 🔴 **Imported module state** — mutable state declared in an imported module does not cross.
-  Reading an imported list, or a value with no literal initializer, is a check error (*only
-  members with a literal initializer are supported*). A proc that touches its own module's
-  variable fails codegen with `undeclared variable` for any file importing that module, even
-  if the proc is never called. Writing to an imported value stops the build.
+* 🟢 **Imported module state** — a module owns its variables, lists, dicts and structs, public and
+  private. They live on the stage as `lib.x`, so names can't collide across files. An importer can read
+  and write public ones. A literal that's never written folds and adds no variable.
+  * 🟢 `@lower = "builds"` procs see their own module's names when inlined into another file, and an importer
+    can read a struct field typed by an enum from the struct's module.
+  * 🟢 Every error inside a module is reported at the import as `path:line:col: message`.
+  * 🟢 A file that declares sprites must be imported with `as *` or a name list.
+  * 🟡 Structs share one namespace across files. One name with two shapes is an error, so rename one.
 
 ## Structs
 
 * 🟢 Parsed — fields with type annotations and/or defaults, `public` and `private`.
 * 🟢 Analyzed — literal construction with defaults filled, missing and unknown fields
   reported, field reads and writes type-checked, struct-typed params and returns, struct
-  lists with per-field column access, non-scalar fields and duplicate fields rejected.
+  lists with per-field column access, nested-list and dict fields and duplicate fields rejected.
+* 🟢 List fields — a lone struct can hold a `list<scalar>` field, with a default. Such a struct
+  can't go in a list or be copied, passed or returned whole, and the field can't be replaced whole.
 * 🟢 Lowered — one variable per field for a lone struct, one parallel list per field for a
   `list<Struct>`. Literals, field reads and writes, whole-struct assignment, element reads
   and writes, `add`/`length`/`clear`/`show`/`hide`, `for` over a struct list, struct params
   (one input per field) and struct returns (one slot per field).
-* 🔴 A whole struct as one value, `contains`/`indexOf`/`remove`/`merge` on a struct list, and
+* 🟢 `insert` on a struct list writes one index in every column.
+* 🟢 `remove` on a struct list deletes one index from every column, and the removed struct can be
+  stored or have a field read.
+* 🔴 A whole struct as one value, `contains`/`indexOf`/`merge` on a struct list, and
   structs from imported modules fail the build.
 
 ## Standard library
@@ -254,33 +290,41 @@ the compiler cannot enumerate — `Target`, `TouchTarget`, `DistanceTarget`, `Ob
 `CloneTarget` and `Backdrop` keep an explicit `| str` arm for those, and are not checked.
 
 * 🟢 **`prelude`** (no namespace) — `wait`, `stop`, `len`, `showVariable`, `hideVariable`,
-  the `Key` and `StopType` enums, `true`/`false`, and the `builds` operator procs.
+  the `Key` and `StopType` enums, `true`/`false`, and the `builds` operator procs. `Key`
+  covers enter, punctuation and TurboWarp's named keys.
 * 🟢 **`events`** — `onFlag`, `onKey`, `onClick`, `onBackdropSwitch`, `onGreaterThan`,
   `onBroadcast`, `broadcast`, `broadcastAndWait`; computed broadcast names supported.
+  `onClick` in `stage {}` is the stage-click hat.
 * 🟢 **`motion`** — movement, turning, `goTo`/`glideTo` overloads, pointing, x/y, edge
   bounce, rotation style.
 * 🟢 **`looks`** — say/think with both overloads, costumes, backdrops, size, graphic
   effects, show/hide, layers.
 * 🟢 **`sensing`** — touching, colors, distance, ask/answer, keys, mouse, drag mode,
-  loudness, timer, `sensing_of`, date parts, online, username.
+  loudness, timer, `sensing_of`, date parts, online, username, and `turboWarp(...)` for
+  TurboWarp's `is compiled?` detection idiom.
 * 🟢 **`pen`** — down, up, clear, stamp, hex color, color params, size; the extension is
   declared in the project automatically.
 * 🟢 **`clone`** — `onStart`, `create`, `delete`.
-* 🟡 **`list`** — `add`, `contains`, `length`, `clear`, `indexOf`, `show`, `hide` are 🟢;
-  `remove` is 🔴 (yields), `merge` is 🔴 (`katnip_list_merge`).
+* 🟢 **`sound`** — `play`, `playUntilDone`, `stopAll`, effects, volume. The `sound` asset
+  declaration still works; only `sound.` selects the namespace.
+* 🟢 **`list`** — everything is 🟢, including `merge`. List slices lower through the stdlib's `sliceInto`,
+  which can't be called directly. `merge` isn't supported on a list of structs.
 * 🟢 **`math`** — `pi`, `e`, `tau` fold to literals; the `MathOp` enum and `op` wrap
   `operator_mathop`, and `abs`, `floor`, `ceil`, `sqrt`, `sin`, `cos`, `tan`, `asin`,
-  `acos`, `atan`, `ln`, `log`, `epow` are `builds` procs over it. `random`, `round` and `mod`
+  `acos`, `atan`, `ln`, `log`, `epow`, `tenpow` are `builds` procs over it. `random`, `round` and `mod`
   bind their own blocks, and `pow` backs `**`. No `min` or `max` yet.
-* 🟡 **`str`** — `contains` and `slice` are 🟢; the rest of the string surface is not written yet.
-* 🔴 **`dict`** — `contains`, `length`, `keys`, `values`, `merge` all resolve to `katnip_*`
-  opcodes with no codegen metadata, so all five stop the build.
-* 🔴 **`console`** — `log`, `warn`, `error` are `katnip_*`; `input` is a yields proc.
-* 🟢 **Casts** — `Num`, `Str` and `Bool` are `builds` procs that inline the value unchanged.
-  They are type-checker assertions, not runtime conversions. `List` was removed from the
-  prelude; there is no list cast.
-* 🔴 **Helpers** — `typeof` and `motion.getPosition` have no codegen metadata; using one
+* 🟡 **`str`** — `contains` and `slice` are 🟢, and an `any` value has them too; the rest of the
+  string surface is not written yet.
+* 🟢 **`dict`** — `contains` and `length` read the keys column. `keys()` and `values()` read their
+  column directly, live and read-only, and storing one in a list copies it. `merge` is a stdlib proc,
+  and only takes a declared dict. Keys are case-insensitive, because Scratch's list lookups are.
+* 🟡 **`console`** — `input` is 🟢; `log`, `warn`, `error` are 🔴 (`katnip_*`).
+* 🟢 **Casts** — `Num` and `Str` are `builds` procs that inline the value unchanged; `Bool`
+  does too, and goes into a boolean slot raw. They are type-checker assertions, not runtime
+  conversions. `List(v)` and `Var(l)` let a variable fill a list slot and vice versa.
+* 🔴 **Helpers** — `typeof` has no codegen metadata; using it
   throws `no slot metadata`.
+* 🟢 `enumerate()` over a list of structs binds the index and the fields; `zip()` over one still stops the build.
 * 🟡 **Iteration helpers** — in a `for` header `range()`, `zip()` and `enumerate()` are 🟢,
   folded into the loop and never built. Used *as a value*, all three stop the build 🔴.
 
@@ -305,7 +349,9 @@ Every enum-typed parameter above is reachable two ways: the namespaced member
   asset into a `.sb3` that loads in Scratch and MistWarp.
 * 🟢 **Assets** — declared costumes and sounds are keyed by md5, so one file used from
   several sprites lands in the zip once. Rotation centres and sample rates are left for
-  Scratch to compute on load. A sprite with no `costume` keeps the default cat.
+  Scratch to compute on load. Bitmaps are written at resolution 1, so a PNG shows at its own pixel size. A
+  sprite with no `costume` keeps the default cat.
+* 🟢 **Procs per target** — a target only gets the global and imported procs its scripts can reach.
 * 🔴 **Monitor layout** — monitors can be shown and hidden, but not positioned or styled.
 * 🔴 **Comments in output** — nothing is written to the sb3 comment map.
 
@@ -321,24 +367,27 @@ Every enum-typed parameter above is reachable two ways: the namespaced member
 * 🟢 **CLI** — `katnip tokenize`, `parse`, `check`, `lower`, `build`, `decompile`, `help`.
   * 🟡 `check` does not read `costume` or `sound` files, and `lower` reports them and data files
     as missing.
-* 🟡 **Decompiler** — `katnip decompile` and `decompileSb3` turn a `.sb3` into `.knip` source.
-  Types come back as `any`, costumes and sounds are not recovered, and blocks with no Katnip
-  form become `# unsupported` comments.
+* 🟡 **Decompiler** — `katnip decompile` writes a `.kpkg` (source plus every costume and sound),
+  or a folder; `--split` gives one file per sprite. Cloud variables, sprite names and asset names
+  round-trip. Types come back as `any`, and blocks with no Katnip form become `# unsupported`
+  comments.
 * 🟢 **Error reporting** — source spans with line and column, colorized output, multiple
   errors per run; analysis continues past syntax errors so semantic errors surface alongside
   them.
 * 🟢 **VS Code extension** — live diagnostics on type or on save with a configurable
-  debounce, syntax highlighting, language configuration, keyword and same-file completion, and
-  a `Katnip: Build .sb3` command.
-* 🟢 **Warnings** — a non-blocking severity alongside errors; `no sprites declared, so this
-  builds to an empty project` is the only one today.
+  debounce, syntax highlighting, language configuration, hover (signatures and types),
+  type-aware member completion after `.`, keyword and same-file completion, and a
+  `Katnip: Build .sb3` command.
+* 🟢 **Warnings** — a non-blocking severity alongside errors: an empty project, an unknown
+  decorator, an 11th cloud variable, and statements that never run.
 * 🟢 **Tests** — `node --test` cases across lexer, parser, semantic, callgraph, imports, IR,
-  and codegen, decompiler and API, plus 3 `todo` cases in `gaps.test.ts` that assert each gap on this page is
-  still a gap, so closing one fails loudly. The imports case now passes.
-* 🟢 **Public API** — `checkSource`, `compileToIR`, `compileToSb3`, `decompileSb3` and
-  `decompileProject` exported for embedding, with pluggable import and asset readers.
-* 🔴 **Language server** — the extension runs the compiler directly; no LSP, no type-aware
-  completion, hover, or go-to-definition.
+  and codegen, decompiler and API, plus 2 `todo` cases in `gaps.test.ts` that assert each gap on this page is
+  still a gap, so closing one fails loudly.
+* 🟢 **Public API** — `checkSource`, `compileToIR`, `compileToSb3`, `decompileSb3`,
+  `decompileSb3ToKpkg`, `decompileProject`, `getHover` and `getMemberCompletions` exported for
+  embedding, with pluggable import and asset readers.
+* 🔴 **Language server** — the extension runs the compiler directly; no LSP, no
+  go-to-definition or rename.
 * 🔴 **Formatter**.
 * 🔴 **Source maps** — no mapping from a Scratch block back to a `.knip` line.
 
@@ -346,8 +395,6 @@ Every enum-typed parameter above is reachable two ways: the namespaced member
 
 ## Roadmap — nearest gaps, in rough order
 
-1. Give the remaining `katnip_*` builtins real lowerings; `console`, `typeof`, `list.merge`
-   and the dict methods are the widest hole.
-2. Lower imported module variables and lists, so a module can own state.
-3. Lower `@lower = "yields"` procs, unblocking `list.remove` and `console.input`.
-4. Attach comments to the AST and emit them into the sb3 comment map.
+1. Give the remaining `katnip_*` builtins real lowerings; `console` and `typeof`
+   are what's left.
+2. Attach comments to the AST and emit them into the sb3 comment map.

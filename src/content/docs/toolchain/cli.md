@@ -86,19 +86,33 @@ Writes the token stream as JSON, each token with its line and column.
 ### `decompile`
 
 ```bash
-katnip decompile <source> [output]
+katnip decompile <source> [output] [--split]
 ```
 
-Turns a `.sb3` into `.knip` source. Output defaults to the source path with a `.knip`
-extension. Stage variables become top-level globals, the stage's scripts land in a
-`stage { }` block, and each sprite becomes a `sprite` block.
+Turns a `.sb3` into a Katnip project. Stage variables become top-level globals, the stage's
+scripts land in a `stage { }` block, and each sprite becomes a `sprite` block.
+
+The output is a **`.kpkg`**: a zip holding `main.knip` and every costume and sound under
+`assets/`, already declared with `costume` and `sound` lines, so it builds as-is. Output
+defaults to the source path with a `.kpkg` extension. Give an output path that doesn't end in
+`.kpkg` and the files are unpacked into that folder instead:
+
+```bash
+katnip decompile game.sb3                 # game.kpkg
+katnip decompile game.sb3 game/           # game/main.knip, game/assets/...
+katnip decompile game.sb3 game/ --split   # one file per sprite
+```
+
+`--split` writes `globals.knip` with the stage variables, one `<Sprite>.knip` per sprite, and a
+`main.knip` that imports them all with [`as *`](/language/modules/#as-).
 
 The result is a starting point, not a perfect round trip:
 
-* Costumes and sounds are not extracted or declared, so add your own `costume` and `sound`
-  lines before rebuilding.
 * Types come back as `any`, and names Katnip cannot use are rewritten, so `my var` becomes
-  `my_var`.
+  `my_var`. Where Scratch looks a name up as text, it is kept with `as "..."`: cloud
+  variables, sprite names, variables read by `[var] of [sprite]`, and costume and sound names.
+* A costume or sound listed in the project but missing from the zip is skipped, with a
+  `# missing from the sb3` comment.
 * Anything compiled from Katnip decompiles to what it became. A returning procedure comes
   back as a `void` one writing to a `name_ret` variable, plus the compiler's helper lists.
 * A block with no Katnip form is left out of the code and marked with a

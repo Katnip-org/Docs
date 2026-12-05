@@ -30,7 +30,22 @@ A sprite body holds four kinds of thing:
 * **procs** — custom blocks available only to this sprite
 * **event handlers** — the scripts
 
-Each sprite becomes one target in the `.sb3`, plus the stage.
+Each sprite becomes one target in the `.sb3`, plus the stage. Two sprites with the same name
+are an error.
+
+### Scratch names
+
+`as "..."` gives a sprite a Scratch name that isn't a valid identifier. Blocks such as
+`sensing.getProperty(...)` and `motion.goTo(...)` look sprites up by this name:
+
+```katnip
+sprite Text as "Text & Cloud" { ... }
+
+private x: num = sensing.getProperty("x position", "Text & Cloud");
+```
+
+A sprite can live in another file, which you import with `as *` or by name. See
+[Unprefixed imports](/language/modules/#unprefixed-imports).
 
 ## The stage
 
@@ -72,7 +87,8 @@ sprite Cat {
 
 * The path is relative to the `.knip` file, quoted, and ends with a semicolon.
 * `as name` sets the costume or sound name Scratch sees. Without it, the name is the file
-  stem — `sound "./assets/meow.wav";` is a sound called `meow`.
+  stem — `sound "./assets/meow.wav";` is a sound called `meow`. A quoted name can be any
+  text: `costume "./assets/pipe.svg" as "|";`.
 * Declarations go at the sprite's top level, next to variables and procs; the first one
   declared is the costume the sprite starts on.
 * Costumes accept `svg`, `png`, `jpg`, `jpeg`, `bmp` and `gif`; sounds accept `wav` and
@@ -80,6 +96,7 @@ sprite Cat {
 * A file that does not exist is reported against the path, like an unresolvable import,
   and the build produces nothing.
 * The same file used by several sprites is packed into the `.sb3` once and shared.
+* A bitmap is written at resolution 1, so a PNG shows at its own pixel size.
 
 A sprite that declares no costumes keeps the default cat; declaring one replaces it.
 
@@ -105,8 +122,8 @@ events.onKey(Key.SPACE) {
 }
 ```
 
-`Key` is a prelude enum: `Key.SPACE`, `Key.LEFT_ARROW`, `Key.RIGHT_ARROW`, `Key.UP_ARROW`,
-`Key.DOWN_ARROW`, `Key.ANY`, `Key.NUM_0` … `Key.NUM_9`.
+`Key` is a prelude enum: `Key.SPACE`, the arrows, `Key.ENTER`, `Key.ANY`, letters, digits and
+punctuation. See [`Key`](/stdlib/prelude/#key) for the full list.
 
 ### Sprite clicked
 
@@ -115,6 +132,8 @@ events.onClick() {
     looks.say("ow", 1);
 }
 ```
+
+In a `stage { }` block, `events.onClick()` is Scratch's **when stage clicked** hat.
 
 ### Backdrop switched
 

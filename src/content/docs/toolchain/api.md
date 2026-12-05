@@ -2,9 +2,9 @@
 title: "Embedding the compiler"
 ---
 
-The compiler is a normal ES module. It exports three compile functions, two decompile
-functions, the error type and two resolver hooks, which is enough to build a browser
-playground, a different editor integration, or a build step.
+The compiler is a normal ES module. It exports three compile functions, three decompile
+functions, two editor helpers, the error type and two resolver hooks, which is enough to build a
+browser playground, a different editor integration, or a build step.
 
 ```bash
 npm install @katnip-org/compiler
@@ -17,6 +17,9 @@ import {
     compileToSb3,
     decompileProject,
     decompileSb3,
+    decompileSb3ToKpkg,
+    getHover,
+    getMemberCompletions,
     KatnipError,
 } from "@katnip-org/compiler";
 ```
@@ -144,10 +147,9 @@ Each file is read and parsed exactly once per compile, no matter how many times 
 imported. Cycles are detected and reported.
 
 :::note
-Imports build. `compileToSb3` lowers an imported procedure into every target that calls it,
-and folds an imported literal constant at the call site. What does not cross is mutable
-module state: reading an imported variable or list is a check error, and an imported
-procedure that touches its own module's variable fails codegen with `undeclared variable`.
+Imports build. `compileToSb3` lowers an imported procedure into every target that calls it, and
+a module's variables, lists, dicts and structs live on the stage as `lib.x`. See
+[Modules and imports](/language/modules/#what-crosses-a-file-boundary).
 :::
 
 ## Asset readers
@@ -179,11 +181,33 @@ For a virtual filesystem, key a map by resolved path and return `files[resolved]
 ```ts
 decompileSb3(sb3: Uint8Array): string
 decompileProject(project: Sb3Project): string
+decompileSb3ToKpkg(sb3: Uint8Array, options?: { split?: boolean }): Uint8Array
 ```
 
 `decompileSb3` takes the `.sb3` bytes and returns `.knip` source, and throws if the zip has no
-`project.json`. `decompileProject` does the same from an already-parsed `project.json`. The
-limits are listed under [`katnip decompile`](/toolchain/cli/#decompile).
+`project.json`. `decompileProject` does the same from an already-parsed `project.json`. Neither
+one extracts assets.
+
+`decompileSb3ToKpkg` returns the zipped `.kpkg`, the same one `katnip decompile` writes:
+`main.knip` and its costumes and sounds, or one file per sprite with `split`. The limits are
+listed under [`katnip decompile`](/toolchain/cli/#decompile).
+
+## Editor helpers
+
+```ts
+getHover(source: string, line: number, column: number, options?: Options): string | null
+getMemberCompletions(source: string, line: number, column: number, options?: Options): Completion[] | null
+```
+
+Both take a 1-based line and column, counted in code points.
+
+`getHover` returns the signature of the call or the type of the value under the cursor, or
+`null` when there is nothing there or the source doesn't parse.
+
+`getMemberCompletions` lists what can follow the `.` before the cursor: namespaces, enums and
+their members, methods and struct fields. It works while the line is still unfinished, like
+`config.`. It returns `null` when the cursor isn't after a dot. Each completion has a `name`, a
+`kind` (`function`, `field`, `enumMember`, `enum` or `variable`) and a `detail`.
 
 ## Errors
 

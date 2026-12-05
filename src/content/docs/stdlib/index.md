@@ -25,14 +25,15 @@ procedure. A marked file cannot be built.
 | [events](/stdlib/events/) | hats, broadcasts | 🟢 |
 | [motion](/stdlib/motion/) | movement, turning, position | 🟢 |
 | [looks](/stdlib/looks/) | say/think, costumes, size, effects, layers | 🟢 |
+| [sound](/stdlib/sound/) | playing, effects, volume | 🟢 |
 | [sensing](/stdlib/sensing/) | touching, mouse, keys, timer, ask/answer | 🟢 |
 | [pen](/stdlib/pen/) | the pen extension | 🟢 |
 | [clone](/stdlib/clone/) | clone lifecycle | 🟢 |
-| [list](/stdlib/collections/#list) | list methods | 🟡 |
-| [dict](/stdlib/collections/#dict) | dict methods | 🔴 |
+| [list](/stdlib/collections/#list) | list methods | 🟢 |
+| [dict](/stdlib/collections/#dict) | dict methods | 🟢 |
 | [str](/stdlib/collections/#str) | string methods | 🟡 |
 | [math](/stdlib/math-console/#math) | constants, `random`, `round`, `mod`, and `operator_mathop` wrapped per operation | 🟢 |
-| [console](/stdlib/math-console/#console) | `log`, `warn`, `error`, `input` | 🔴 |
+| [console](/stdlib/math-console/#console) | `input` works; `log`, `warn`, `error` do not yet | 🟡 |
 
 🟢 reaches real Scratch blocks · 🟡 partly · 🔴 type-checks but fails the build
 

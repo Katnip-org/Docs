@@ -27,7 +27,7 @@ cast is not lowered yet.
 ```katnip
 looks.switchCostume(costume: str) -> void                ✅
 looks.nextCostume() -> void                              ✅
-looks.switchBackdrop(backdrop: Backdrop | str) -> void   ✅
+looks.switchBackdrop(backdrop: Backdrop | str | num) -> void   ✅   # a number picks by position
 looks.nextBackdrop() -> void                             ✅
 looks.costume(mode: NumberName = NUMBER) -> any          ✅
 looks.backdrop(mode: NumberName = NUMBER) -> any         ✅

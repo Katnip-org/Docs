@@ -29,7 +29,11 @@ math.mod(value1: num, value2: num) -> num   ✅   # operator_mod, the same block
 
 ```katnip
 private roll: num = math.random(1, 6);
+private chance: num = math.random(0.0, 1.0);    # fractional
 ```
+
+A whole number written with a point keeps it, because Scratch treats the two differently:
+`math.random(0, 1)` picks 0 or 1, and `math.random(0.0, 1.0)` can pick anything between.
 
 ### Functions ✅
 
@@ -42,7 +46,7 @@ math.op(op: MathOp, value: num) -> num     ✅   # operator_mathop
 math.abs(value: num)   -> num    ✅        math.ln(value: num)   -> num    ✅
 math.floor(value: num) -> num    ✅        math.log(value: num)  -> num    ✅
 math.ceil(value: num)  -> num    ✅        math.epow(value: num) -> num    ✅   # e ^ value
-math.sqrt(value: num)  -> num    ✅
+math.sqrt(value: num)  -> num    ✅        math.tenpow(value: num) -> num  ✅   # 10 ^ value
 
 math.sin(value: num)  -> num    ✅         math.asin(value: num) -> num    ✅
 math.cos(value: num)  -> num    ✅         math.acos(value: num) -> num    ✅
@@ -67,7 +71,7 @@ Trigonometry is in **degrees**, as everywhere in Scratch.
 | `MathOp.SQRT` | `"sqrt"` | | `MathOp.LN` | `"ln"` |
 | `MathOp.SIN` | `"sin"` | | `MathOp.LOG` | `"log"` |
 | `MathOp.COS` | `"cos"` | | `MathOp.EPOW` | `"e ^"` |
-| `MathOp.TAN` | `"tan"` | | | |
+| `MathOp.TAN` | `"tan"` | | `MathOp.TENPOW` | `"10 ^"` |
 
 Reach it through the namespace — `math.MathOp.SQRT`. A matching literal works too:
 `math.op("sqrt", 16)`.
@@ -96,24 +100,27 @@ proc max(a: num, b: num) -> num {
 
 ## console
 
-:::danger
-**The whole console namespace is unimplemented.** `log`, `warn` and `error` resolve to
-`katnip_*` opcodes with no codegen; `input` is a `yields` procedure with no lowering. All
-four type-check and then fail the build.
-
-You will see `console.log` in several example files. Those examples do not build.
-:::
-
 ```katnip
+console.input(prompt: str) -> str   ✅   # asks, then reads the answer
 console.log(msg: str) -> void       ⛔
 console.warn(msg: str) -> void      ⛔
 console.error(msg: str) -> void     ⛔
-console.input(prompt: str) -> str   ⛔
 ```
 
-### What to use instead
+```katnip
+private name: str = console.input("What is your name?");
+looks.say(f"Welcome, {name}!", 2);
+```
 
-**For output**, say it:
+:::caution
+`log`, `warn` and `error` resolve to `katnip_*` opcodes with no codegen, so they type-check and
+then fail the build. You will see `console.log` in several example files. Those examples do not
+build.
+:::
+
+### What to use instead of `log`
+
+Say it:
 
 ```katnip
 looks.say(f"score is {score}", 1);
@@ -129,14 +136,3 @@ proc log(msg: str) -> void {
     logLines.show();
 }
 ```
-
-**For input**, use the sensing pair that `console.input` was meant to wrap:
-
-```katnip
-sensing.ask("What is your name?");
-private name: str = sensing.answer();
-looks.say(f"Welcome, {name}!", 2);
-```
-
-`console.input` cannot work until `yields` procedures are lowered, because it has to both
-run a blocking block and produce a value — the two-call form does that explicitly.

@@ -98,5 +98,6 @@ katnip lower    hello.knip ir.json
 katnip build    hello.knip
 ```
 
-`katnip decompile` runs the other way, from a `.sb3` back to `.knip` source. Details in
+`katnip decompile` runs the other way, from a `.sb3` back to `.knip` source and its assets, packed as a
+`.kpkg`. Details in
 [CLI](/toolchain/cli/).

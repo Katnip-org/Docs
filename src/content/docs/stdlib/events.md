@@ -41,6 +41,8 @@ sprite Cat {
 }
 ```
 
+In a `stage { }` block, `events.onClick()` is **when stage clicked**.
+
 ### `onGreaterThan`
 
 Scratch's `when [loudness/timer] > ()` hat. Two properties, either spelling:

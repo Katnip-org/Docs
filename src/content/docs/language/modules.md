@@ -3,11 +3,8 @@ title: "Modules and imports"
 ---
 
 :::note
-**Imports build now.** An imported procedure is lowered into every target that calls it,
-including the procedures it calls in turn, and an imported literal constant folds at the
-call site.
-
-The one thing that does not cross is **mutable module state**. See
+**Imports build, and a module can own state.** An imported procedure is lowered into every
+target that calls it, including the procedures it calls in turn. See
 [What crosses a file boundary](#what-crosses-a-file-boundary).
 :::
 
@@ -17,10 +14,19 @@ The one thing that does not cross is **mutable module state**. See
 import "./thing.knip";
 import "../lib/shapes.knip";
 import "./thing.knip" as util;
+import "./globals.knip" as *;
+import perimeter, Cat from "./shapes.knip";
 ```
 
 Paths are relative to the importing file. The `.knip` extension is optional. Imports go at
 the top of the file.
+
+| Form | What you get |
+| --- | --- |
+| `import "./lib.knip";` | the public names, under `lib.` |
+| `import "./lib.knip" as geo;` | the public names, under `geo.` |
+| `import "./lib.knip" as *;` | every public name, with no prefix, plus the file's sprites |
+| `import a, b from "./lib.knip";` | just `a` and `b`, with no prefix; a name can be a sprite |
 
 ## Namespacing
 
@@ -58,33 +64,117 @@ private b: num = lib.secret;       # error: 'secret' is private
 
 ## What crosses a file boundary
 
-A `public` **procedure** and a `public` **value with a literal initializer** cross and build.
-The value is copied at compile time, so it behaves as a constant. A `public` **list** does not
-cross, and neither does any change to a value:
+A module owns its variables, lists, dicts and structs, public and private. They live on the stage
+as `lib.x`, so names can't collide across files. An importer can read and write the public ones,
+and the module's own procedures can use all of them:
 
 ```katnip
 # lib.knip
-public SIDES: num = 3;                  # literal: crosses, folds at the call site
-public shared: list<num> = [1, 2];      # list: does not cross
+public SIDES: num = 3;
+public counter: num = 0;
+public shared: list<num> = [1, 2];
+private calls: num = 0;
 
-public proc twice(n: num) -> num { return n * 2; }
+public proc bump() -> void {
+    counter += 1;
+    calls += 1;
+}
 ```
 
 ```katnip
 # main.knip
 import "./lib.knip";
 
-private a: num = lib.SIDES;      # ✅ folds to 3
-private b: num = lib.twice(4);   # ✅ the proc is lowered into this target
-private c: num = lib.shared[1];  # 🔴 check: only members with a literal initializer are supported
-lib.SIDES = 4;                   # 🔴 build: a value from an imported module is read-only
+sprite Cat {
+    events.onFlag() {
+        lib.bump();
+        lib.counter = 10;
+        lib.shared.add(3);
+        looks.say(f"{lib.counter} {lib.shared[1]} {lib.SIDES}");
+        looks.say(f"{lib.calls}");    # error: Namespace 'lib' has no member 'calls'
+    }
+}
 ```
 
-An imported procedure may take parameters and return a value, but it cannot touch a
-variable or list declared in its own module, because that variable is never emitted. One such
-procedure fails the build with `undeclared variable` for **any** file that imports the module,
-even if nothing calls it. Keep shared state in the entry file and pass it through parameters
-and returns.
+A literal that is never written, like `SIDES` here, folds at the use site and adds no variable.
+
+Every error in an imported file is reported at the `import` line, as
+`path:line:col: message`, so you can see where in that file it is.
+
+Two limits:
+
+* A **struct type** does not cross. A public struct variable can be read and written through its
+  fields (`lib.pt.x`), but `lib.Pt(x = 1, y = 2)` and a `lib.Pt` annotation are errors.
+* **Struct names** share one namespace across files. One name with two shapes is an error, so
+  rename one.
+
+## Unprefixed imports
+
+### `as *`
+
+`import "./x.knip" as *;` brings in every public name with no prefix. Any sprites the file
+declares (and their costumes and sounds) join the build too. This lets you split a big project
+into one file per sprite:
+
+```katnip
+# globals.knip
+public score: num = 0;
+private bonus: num = 1;
+public proc addPoint() -> void { score += bonus; }
+```
+
+```katnip
+# cat.knip
+import "./globals.knip" as *;
+
+sprite Cat {
+    events.onClick() { addPoint(); looks.say(Str(score)); }
+}
+```
+
+```katnip
+# main.knip
+import "./globals.knip" as *;
+import "./cat.knip" as *;
+
+stage { events.onFlag() { score = 0; } }
+```
+
+A public variable imported this way is a plain stage variable named `score`, with no prefix.
+A private one still gets its file's prefix (`globals.bonus`), so private names from different
+files don't collide. Importing the same file `as *` from several files, as above, gives you one
+shared declaration.
+
+These are errors:
+
+* a name from an `as *` import that clashes with one of your own
+* one public variable name in two files that are both imported `as *`
+* two sprites with the same name
+* a file that declares sprites, imported without `as *` or a name list
+
+`as *` doesn't re-export. `main.knip` gets `score` because it imports `globals.knip` itself,
+not through `cat.knip`.
+
+### Named imports
+
+`import a, b from "./x.knip";` brings in only the names you list, unprefixed. A name can be a
+public variable, procedure or sprite. Everything else in the file keeps its prefix, so its
+variables can't collide with yours:
+
+```katnip
+# pets.knip
+public treats: num = 4;
+public proc feed() -> void { treats -= 1; }
+sprite Cat { events.onFlag() { looks.say(Str(treats)); } }
+sprite Dog { }
+```
+
+```katnip
+import feed, Cat from "./pets.knip";   # Cat joins the build; Dog doesn't
+```
+
+A name the file doesn't have as a public symbol (`has no public 'nope'`) is an error, and so is
+a picked name that clashes with one of yours.
 
 ## Imports are not re-exported
 

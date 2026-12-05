@@ -63,8 +63,7 @@ looks.say(f"treats: {treats}", 1);
 ```
 
 :::note
-`console.input(prompt)` is meant to be the one-call version of this pair, but it is a
-`yields` procedure and yields are not lowered. Use `ask` + `answer`.
+[`console.input(prompt)`](/stdlib/math-console/#console) is the one-call version of this pair.
 :::
 
 ## Timer and loudness
@@ -110,6 +109,21 @@ sensing.isOnline() -> bool               ✅
 sensing.username() -> str                ✅
 sensing.current(unit: TimeUnit) -> num   ✅
 ```
+
+## Detecting TurboWarp
+
+```katnip
+sensing.turboWarp(check: TurboWarpCheck) -> bool   ✅
+```
+
+```katnip
+if (sensing.turboWarp(sensing.TurboWarpCheck.RUNNING)) { ... }    # running in TurboWarp
+if (sensing.turboWarp("is compiled?")) { ... }                     # and compiled
+```
+
+This uses TurboWarp's own detection trick: a boolean argument reporter named `is TurboWarp?` or
+`is compiled?`, used outside any custom block. TurboWarp reads it as true. Vanilla Scratch reads
+both as false.
 
 ```katnip
 private year: num  = sensing.current(sensing.TimeUnit.YEAR);

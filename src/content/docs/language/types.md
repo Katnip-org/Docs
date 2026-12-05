@@ -152,10 +152,10 @@ private n: num = Num(answer);   # ✅
 private b: bool = Bool(flag);   # ✅
 ```
 
-They are `@lower = "builds"` procedures whose body is the value itself, so a cast **inlines
-the value unchanged** — it changes the type the checker sees and emits no block of its own.
-Scratch coerces at runtime anyway, so there is nothing for it to do; `Num("abc")` is still
-`"abc"` in the block tree, not `0`.
+A cast **inlines the value unchanged**. It changes the type the checker sees and emits no
+block of its own. Scratch coerces at runtime anyway, so there is nothing for it to do;
+`Num("abc")` is still `"abc"` in the block tree, not `0`. `Bool(x)` in a boolean slot puts
+`x` in as-is, so Scratch applies its own truthiness.
 
 If you want a *real* `num` → `str` conversion in the output, an interpolated string lowers
 to `join`:
@@ -164,5 +164,5 @@ to `join`:
 private s: str = f"{42}";
 ```
 
-There is no `List()` cast — it was removed from the prelude — and `typeof()` still fails the
-build.
+`List()` and `Var()` cross between lists and plain values; see
+[Casts](/stdlib/prelude/#casts). `typeof()` still fails the build.

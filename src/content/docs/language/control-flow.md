@@ -52,7 +52,8 @@ forever {
 }
 ```
 
-Lowers to `control_forever`. Anything after the loop in the same script never runs.
+Lowers to `control_forever`. Anything after the loop in the same script never runs, and the
+compiler warns about it. The same goes for statements after `clone.delete()`.
 
 ## repeat
 
@@ -119,7 +120,8 @@ for (s, scores) {
 }
 ```
 
-Binds each element in turn, by index.
+Binds each element in turn, by index. Scratch re-reads the count every iteration, so adding to
+the list inside its own loop extends the loop.
 
 ### A string
 

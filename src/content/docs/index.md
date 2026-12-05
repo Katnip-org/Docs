@@ -67,7 +67,7 @@ shareable, remixable, and readable by anyone who opens it in the editor.
 * **Data files.** `import("./levels.csv")` loads a CSV or JSON file into a list or dict at
   compile time.
 * **A way back.** `katnip decompile` turns an existing `.sb3` into `.knip` source you can
-  read and edit.
+  read and edit, with its costumes and sounds.
 
 ## What Katnip is not
 

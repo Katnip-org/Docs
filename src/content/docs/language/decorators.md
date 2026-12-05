@@ -75,7 +75,7 @@ Chooses how a procedure is lowered. One of:
 | `command` | emits a stack block (a statement) |
 | `userproc` | emits a Scratch custom block — the default for your procs |
 | `builds` | inlines the body expression at every use site |
-| `yields` | *accepted but not lowered* |
+| `yields` | runs a command block, then reports through a staged variable |
 
 `builds` is the interesting one. It is how Katnip provides operators Scratch has no block
 for — the body is a single expression that gets inlined as a nested reporter at each use,
@@ -88,6 +88,10 @@ proc lte(@lower = "builds", @operator = "<=", a: any, b: any) -> bool {
 ```
 
 `a <= b` therefore compiles to `not (a > b)` in place.
+
+`yields` is for a block that acts and also produces a value. `list.remove` reads the item before
+deleting it, and `console.input` asks, then reads the answer. A discarded result emits only the
+command. It lowers per opcode, so any other opcode is a build error.
 
 ## `@operator`
 
@@ -129,7 +133,16 @@ The **declared parameter type wins** over the spec you wrote — `@proccode = "l
 `num` parameter emits `log %n`. `@proccode` is only valid on a procedure Katnip emits as a
 custom block, so pairing it with `@opcode` is an error.
 
-## Decorators you may see but should not use
+## `@shadow`
 
-Some older examples show `@doc` and `@constants`. They parse — any identifier is accepted as
-a decorator name — but nothing reads them. They have no effect.
+Makes the procedure's definition block a shadow block, which hides it in the Scratch editor.
+The procedure still runs.
+
+```katnip
+proc helper(@shadow = true) -> void { ... }
+```
+
+## Unknown decorators
+
+Any other name, including a typo like `@shadw` or the old `@doc` and `@constants`, is ignored
+with a warning that lists the known decorators.

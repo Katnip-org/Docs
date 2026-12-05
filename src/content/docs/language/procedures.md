@@ -16,7 +16,8 @@ procedure boundary. Use `-> void` for a procedure that returns nothing.
 ## Where a proc can live
 
 **Top level** — copied into every sprite that calls it. Scratch custom blocks belong to a
-target, so a proc used by three sprites is emitted three times.
+target, so a proc used by three sprites is emitted three times, and a sprite that can't reach a
+proc doesn't get one.
 
 **Inside a sprite** — available only to that sprite.
 
@@ -57,6 +58,17 @@ motion.goTo(
     x = 0,
     y = 0,
 );
+```
+
+## List and dict parameters
+
+A list or dict can be passed, and writes reach the caller's list. See
+[Passing a list to a procedure](/language/collections/#passing-a-list-to-a-procedure).
+
+```katnip
+proc fill(xs: list<num>, n: num) -> void { xs.add(n); }
+
+fill(scores, 1);
 ```
 
 ## Parameters are read-only
@@ -116,7 +128,25 @@ scores.contains(4);          # method form   ✅
 list.contains(scores, 4);    # namespace form — type-checks, fails codegen
 ```
 
-The standard library declares `list`, `dict`, and `str` methods this way.
+The standard library declares `list`, `dict`, and `str` methods this way, and your own
+procedures can too. The receiver can be any type: `num`, `str`, `bool`, a list, a dict or a
+struct.
+
+```katnip
+struct Point { x: num = 0, y: num = 0 }
+
+proc total(self: list<num>) -> num { ... }
+proc twice(self: num) -> num { return self * 2; }
+proc sum(self: Point) -> num { return self.x + self.y; }
+
+scores.total();
+n.twice();
+p.sum();          # the receiver's type is still checked: a Q here is an error
+total(scores);    # a user proc can still be called the plain way
+```
+
+Inside a sprite, `self` on its own means the sprite. A parameter named `self` is just an
+ordinary value.
 
 :::caution
 **Use the method form.** The namespace form type-checks and then fails at codegen with
@@ -192,10 +222,27 @@ Parameter types decide the Scratch argument shape: `num` → `%n`, `str` → `%s
 `bool` → `%b`. A `bool` parameter gets a hexagonal slot in the custom block, as you would
 expect.
 
+### Returning a list
+
+A procedure can return a `list<T>`. Each stored result is its own copy, and two calls in one
+statement don't overwrite each other:
+
+```katnip
+proc pair(n: num) -> list<num> { return [n, n * 10]; }
+
+private xs: list<num> = pair(1);     # a copy; changing xs leaves the next result alone
+looks.say(Str(pair(2)[2]));          # read straight from the call
+for (x, pair(3)) { ... }             # or walk it
+```
+
+A list return can pass through a list parameter, a slice, or another procedure's result.
+
 ### What cannot be returned
 
-* **Lists and dicts.** Rejected by the analyzer — the frame width is not statically known.
-  Mutate a global list instead.
+* **Dicts**: `Procedures cannot return 'dict' yet`.
+* **A list of structs**: `Procedures cannot return a list of structs yet`.
+* **A list from a recursive procedure.** A list return can't use `vstack`, so a procedure
+  in a call cycle (or one marked `@ret = "vstack"`) can't return a list.
 
 A tuple return must be unpacked into plain variables with a pattern. Reading one any other way
 stops the build:

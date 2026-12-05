@@ -88,12 +88,9 @@ Prefix a string with `f` and put expressions in `{}`:
 looks.say(f"{name} scored {score}", 1);
 ```
 
-This folds into a right-nested `join` chain. It is also, today, the most practical way to
-turn a `num` into a `str`, because the `Str()` cast is not lowered yet:
-
-```katnip
-private s: str = f"{count}";
-```
+This folds into a right-nested `join` chain. An f-string is always a string, even one with a
+single hole: `f"{count}"` joins `count` with `""`, so it turns a `num` into a `str` in the
+output. To change only the type the checker sees, use [`Str()`](/stdlib/prelude/#casts).
 
 An interpolation is a full expression, and it may contain strings — of either quote style,
 and f-strings of their own. The lexer keeps a stack of string frames, so nesting resumes

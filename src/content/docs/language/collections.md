@@ -46,16 +46,16 @@ private has: bool = scores.contains(4);
 private at: num = scores.indexOf(5);    # 0 if absent
 scores.show();                       # show the list monitor
 scores.hide();
+scores.insert(9, 1);                 # 9 becomes the first item
+private gone: num = scores.remove(1);   # delete an item and keep its value
+scores.merge(other);                 # append every item of another list
 ```
 
 Every method also has a namespace form — `list.contains(scores, 4)` — but it does not build
 today; codegen looks for a variable named `list`. Use the receiver form.
 
-:::caution
-`scores.remove(i)` and `scores.merge(other)` are declared but **not lowered** — `merge`
-fails with `no slot metadata`, and `remove` with `@lower = "yields" procs are not lowered
-yet`. To delete an element, rebuild the list; see [Known gaps](/reference/known-gaps/).
-:::
+You can add methods of your own with a first parameter named `self`. See
+[Methods](/language/procedures/#methods).
 
 ### Iterating
 
@@ -64,6 +64,27 @@ for (s, scores) {
     total += s;
 }
 ```
+
+Scratch re-reads the count on every iteration, so adding to a list inside its own loop extends
+the loop.
+
+### Passing a list to a procedure
+
+A list or dict can be a parameter, and writes reach the caller's list:
+
+```katnip
+proc fill(xs: list<num>, n: num) -> void { xs.add(n); }
+
+fill(scores, 1);
+fill(highScores, 2);
+```
+
+Scratch can't pass a list, so the compiler generates one copy of the procedure per sprite and
+set of lists. A slice is passed as a hidden list, and `keys()` or `values()` as a copy, so a write
+to one of those doesn't reach the original. A literal can't be passed, and a generated copy drops
+[`@proccode`](/language/decorators/#proccode).
+
+A procedure can also [return a list](/language/procedures/#returning-a-list).
 
 ## Dicts
 
@@ -96,13 +117,19 @@ for ((name, count), stock) {
 
 The `(name, count)` tuple pattern walks both columns together.
 
-:::danger
-`dict.contains`, `dict.length`, `dict.keys`, `dict.values` and `dict.merge` all resolve to
-`katnip_*` opcodes that **have no codegen** yet. They type-check and then fail the build,
-including when `keys()` or `values()` is assigned to a list.
+### Methods
 
-What works today: literals, `d[key]` reads, `d[key] = v` writes, and dict `for` loops.
-:::
+```katnip
+stock.contains("apple");
+stock.length();
+stock.merge(other);                      # shared keys take the new value
+
+for (name, stock.keys()) { ... }         # keys() and values() are live and read-only
+private names: list<str> = stock.keys(); # storing one in a list copies it
+```
+
+Keys are case-insensitive, because Scratch's list lookups are. See
+[the dict API](/stdlib/collections/#dict).
 
 ### Where a list can be declared
 
@@ -192,7 +219,31 @@ A string slice with literal bounds covering at most 8 letters, such as `s[2:4]`,
 and `join` blocks. Any other slice calls a procedure, added once to the project, which runs
 without a screen refresh.
 
-A slice is the only whole-list value so far: `a = b;`, `private c = a;` and `a + b` stop the build.
+## Copying a whole list
+
+Assigning one list to another copies it. After the copy, the two lists are separate:
+
+```katnip
+a = b;                         # a becomes a copy of b
+private c: list<num> = b;      # so does c
+a = b[2:];                     # a slice
+a = stock.keys();              # a dict's keys() or values()
+a = pairs();                   # a procedure that returns a list
+```
+
+`a + b` still stops the build. Use `a.merge(b)` to append instead. A whole dict can't be
+replaced yet.
+
+## Repeating a literal
+
+A list literal times a literal count is folded at compile time:
+
+```katnip
+public grid: list<str> = [""] * 400;
+public pattern = [1, 2] * 3;          # [1, 2, 1, 2, 1, 2]
+```
+
+The count has to be a literal. `[0] * n` stops the build.
 
 ## Strings behave like sequences
 

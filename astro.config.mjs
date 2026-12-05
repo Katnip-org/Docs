@@ -65,6 +65,7 @@ export default defineConfig({
 						{ label: "events", slug: "stdlib/events" },
 						{ label: "motion", slug: "stdlib/motion" },
 						{ label: "looks", slug: "stdlib/looks" },
+						{ label: "sound", slug: "stdlib/sound" },
 						{ label: "sensing", slug: "stdlib/sensing" },
 						{ label: "pen", slug: "stdlib/pen" },
 						{ label: "clone", slug: "stdlib/clone" },

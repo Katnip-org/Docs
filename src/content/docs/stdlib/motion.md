@@ -84,20 +84,18 @@ motion.setRotationStyle(motion.RotationStyle.LEFT_RIGHT);
 motion.setRotationStyle("left-right");            # identical
 ```
 
-## Not available
-
-**Reading position.** There is no `motion.x()` or `motion.y()` reporter in the stdlib, and
-`motion.getPosition()` resolves to `katnip_motion_position`, which has no codegen.
-
-The underlying Scratch blocks *do* have codegen metadata, so bind them yourself:
+## Reading position
 
 ```katnip
-proc x(@opcode = "motion_xposition") -> num {}
-proc y(@opcode = "motion_yposition") -> num {}
+motion.x() -> num                ✅   # "x position"
+motion.y() -> num                ✅   # "y position"
+motion.getPosition() -> (num, num)   ✅
+```
 
-proc drift() -> void {
-    if (x() > 200) { motion.setX(-200); }
-}
+```katnip
+if (motion.x() > 200) { motion.setX(-200); }
+
+(px, py) = motion.getPosition();
 ```
 
 To read *another* sprite's position, go through sensing:
