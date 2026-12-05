@@ -297,8 +297,8 @@ the compiler cannot enumerate — `Target`, `TouchTarget`, `DistanceTarget`, `Ob
   `onClick` in `stage {}` is the stage-click hat.
 * 🟢 **`motion`** — movement, turning, `goTo`/`glideTo` overloads, pointing, x/y, edge
   bounce, rotation style.
-* 🟢 **`looks`** — say/think with both overloads, costumes, backdrops, size, graphic
-  effects, show/hide, layers.
+* 🟢 **`looks`** — say/think with both overloads, costumes, backdrops (by name or number), size,
+  graphic effects, show/hide, layers.
 * 🟢 **`sensing`** — touching, colors, distance, ask/answer, keys, mouse, drag mode,
   loudness, timer, `sensing_of`, date parts, online, username, and `turboWarp(...)` for
   TurboWarp's `is compiled?` detection idiom.
@@ -381,8 +381,8 @@ Every enum-typed parameter above is reachable two ways: the namespaced member
 * 🟢 **Warnings** — a non-blocking severity alongside errors: an empty project, an unknown
   decorator, an 11th cloud variable, and statements that never run.
 * 🟢 **Tests** — `node --test` cases across lexer, parser, semantic, callgraph, imports, IR,
-  and codegen, decompiler and API, plus 2 `todo` cases in `gaps.test.ts` that assert each gap on this page is
-  still a gap, so closing one fails loudly.
+  codegen, decompiler, hover and API, plus 2 `todo` cases in `gaps.test.ts` that assert each gap on
+  this page is still a gap, so closing one fails loudly.
 * 🟢 **Public API** — `checkSource`, `compileToIR`, `compileToSb3`, `decompileSb3`,
   `decompileSb3ToKpkg`, `decompileProject`, `getHover` and `getMemberCompletions` exported for
   embedding, with pluggable import and asset readers.
